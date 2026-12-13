@@ -819,6 +819,24 @@ export function createCalendarDatabaseItemFixture(overrides: Partial<CalendarRec
 export function createCalendarDateFixture(value: Date | string = new Date(2026, 2, 1, 12)): Date {
   return new Date(value);
 }
+export function createCalendarTimeZoneFixture(timeZone = 'UTC') {
+  return {
+    timeZone,
+    day: new Date('2026-03-01T00:00:00.000Z'),
+    midnight: new Date('2026-03-02T00:00:00.000Z'),
+    meal: new Date('2026-03-01T12:00:00.000Z'),
+  };
+}
+export function createCalendarCommentFixture(
+  overrides: Partial<CalendarComment> = {},
+): CalendarComment {
+  return {
+    comment: 'Calendar note',
+    date: new Date('2026-01-01T12:00:00.000Z'),
+    isReminder: false,
+    ...overrides,
+  };
+}
 export function createMealTimeFixture(hour = 9, minute = 5): string {
   return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
 }
@@ -1079,6 +1097,45 @@ const originalViewport = { width: window.innerWidth, height: window.innerHeight 
 
 export function setViewportSize(width: number, height: number): void {
   setViewport(width, height, false);
+}
+
+export interface TimelineDomElementFixture {
+  element: HTMLElement;
+  scrollIntoView: ReturnType<typeof vi.fn>;
+}
+
+export function createTimelineDomFixture() {
+  const elements = new Map<string, TimelineDomElementFixture>();
+  const addElement = (id: string, top = 0, height = 0): TimelineDomElementFixture => {
+    const element = document.createElement('div');
+    element.id = id;
+    const scrollIntoView = vi.fn();
+    element.scrollIntoView = scrollIntoView;
+    element.getBoundingClientRect = vi.fn(() => ({
+      x: 0,
+      y: top,
+      top,
+      right: 100,
+      bottom: top + height,
+      left: 0,
+      width: 100,
+      height,
+      toJSON: () => ({}),
+    }));
+    document.body.appendChild(element);
+    const fixture = { element, scrollIntoView };
+    elements.set(id, fixture);
+    return fixture;
+  };
+
+  return {
+    addElement,
+    getElement: (id: string) => elements.get(id),
+    cleanup: () => {
+      for (const { element } of elements.values()) element.remove();
+      elements.clear();
+    },
+  };
 }
 
 export function dispatchResize(): void {

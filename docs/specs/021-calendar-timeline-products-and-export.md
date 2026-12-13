@@ -29,8 +29,8 @@ Protect editing/deleting timeline entries, aggregating products for a day, openi
 - PDF preview: grouped meal/comment times, sorting, empty preview, export target, and rejected/resolved capture.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `calendar-timeline-day.component.ts`.
-- [ ] Add and pass tests for `products-per-day.component.ts`.
-- [ ] Add and pass tests for `recipy-preview.component.ts`.
-- [ ] Add and pass tests for `save-calendar-as-pdf-preview.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `calendar-timeline-day.component.ts`.
+- [x] Add and pass tests for `products-per-day.component.ts`.
+- [x] Add and pass tests for `recipy-preview.component.ts`.
+- [x] Add and pass tests for `save-calendar-as-pdf-preview.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
