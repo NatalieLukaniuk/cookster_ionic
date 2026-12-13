@@ -29,8 +29,8 @@ Protect removing old calendar data, family-member product preferences, generic p
 - User page: settings modal/route state, anonymous/loaded user, dismiss, and product text lookup.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/pages/user/components/clear-old-data/clear-old-data.component.ts`.
-- [ ] Add and pass tests for `src/app/pages/user/components/edit-family/edit-family.component.ts`.
-- [ ] Add and pass tests for `src/app/pages/user/components/generic-settings/generic-settings.component.ts`.
-- [ ] Add and pass tests for `src/app/pages/user/user.page.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/pages/user/components/clear-old-data/clear-old-data.component.ts`.
+- [x] Add and pass tests for `src/app/pages/user/components/edit-family/edit-family.component.ts`.
+- [x] Add and pass tests for `src/app/pages/user/components/generic-settings/generic-settings.component.ts`.
+- [x] Add and pass tests for `src/app/pages/user/user.page.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

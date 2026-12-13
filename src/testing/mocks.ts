@@ -14,7 +14,7 @@ import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { Observable, Subject, BehaviorSubject, map, of } from 'rxjs';
 import { expect, vi } from 'vitest';
 import { afterEach } from 'vitest';
-import { Role, User, UserMappingItem } from 'src/app/models/auth.models';
+import { defaultPrefs, Role, User, UserMappingItem } from 'src/app/models/auth.models';
 import { FamilyMember, Preferences } from 'src/app/models/auth.models';
 import { CalendarComment, CalendarRecipyInDatabase_Reworked, RecipyForCalendar_Reworked } from 'src/app/models/calendar.models';
 import { Comment } from 'src/app/models/comments.models';
@@ -879,6 +879,9 @@ export function createCalendarDatabaseItemFixture(overrides: Partial<CalendarRec
 export function createCalendarDateFixture(value: Date | string = new Date(2026, 2, 1, 12)): Date {
   return new Date(value);
 }
+export function createSettingsDateFixture(value: Date | string = new Date(2026, 0, 15, 12)): Date {
+  return new Date(value);
+}
 export function createCalendarTimeZoneFixture(timeZone = 'UTC') {
   return {
     timeZone,
@@ -963,6 +966,26 @@ export function createDateRolloverFixture(): { before: Date; after: Date } {
 }
 export function createShoppingListFixture(overrides: Partial<ShoppingList> = {}): ShoppingList {
   return { name: 'Weekly groceries', isExpanded: true, items: [], ...overrides };
+}
+export function createFamilyMemberFixture(overrides: Partial<FamilyMember> = {}): FamilyMember {
+  return {
+    id: 'family-1',
+    name: 'Alex',
+    noEat: [],
+    noLike: [],
+    like: [],
+    portionSizePercentage: 100,
+    ...overrides,
+  };
+}
+export function createPreferencesFixture(overrides: Partial<Preferences> = {}): Preferences {
+  return { ...defaultPrefs, ...overrides };
+}
+export function createRoleFixture(role: Role = Role.User): Role {
+  return role;
+}
+export function createCollectionFixture(overrides: Partial<RecipyCollection> = {}): RecipyCollection {
+  return { name: 'Family recipes', recipies: [], ...overrides };
 }
 export function createUserFixture(overrides: Partial<User> = {}): User {
   return { id: 'user-1', email: 'test@example.com', uid: 'firebase-user-1', role: Role.User, ...overrides };

@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import * as moment from 'moment';
+import moment from 'moment';
 
 import { isDateBefore } from 'src/app/pages/calendar/calendar.utils';
 import { UserDataService } from 'src/app/services/user-data.service';

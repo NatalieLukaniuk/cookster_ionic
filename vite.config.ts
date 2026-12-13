@@ -103,6 +103,10 @@ export default defineConfig({
       'src/app/pages/calendar/components/add-recipy-to-calendar-modal/add-recipy-to-calendar-modal.component.spec.ts',
       'src/app/pages/shopping-list/components/add-to-list-modal/add-to-list-modal.component.spec.ts',
       'src/app/pages/shopping-list/components/ingredients-for-dates-array/ingredients-for-dates-array.component.spec.ts',
+      'src/app/pages/user/components/clear-old-data/clear-old-data.component.spec.ts',
+      'src/app/pages/user/components/edit-family/edit-family.component.spec.ts',
+      'src/app/pages/user/components/generic-settings/generic-settings.component.spec.ts',
+      'src/app/pages/user/user.page.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',
