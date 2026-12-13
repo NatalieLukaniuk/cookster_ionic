@@ -106,7 +106,11 @@ export default defineConfig({
       'src/app/pages/user/components/clear-old-data/clear-old-data.component.spec.ts',
       'src/app/pages/user/components/edit-family/edit-family.component.spec.ts',
       'src/app/pages/user/components/generic-settings/generic-settings.component.spec.ts',
+      'src/app/pages/user/components/hidden-recipies/hidden-recipies.component.spec.ts',
+      'src/app/pages/user/components/manage-collections/manage-collections.component.spec.ts',
       'src/app/pages/user/user.page.spec.ts',
+      'src/app/pages/draft-recipies/draft-recipies.page.spec.ts',
+      'src/app/pages/draft-recipies/pages/edit-draft/edit-draft.component.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',

@@ -29,8 +29,8 @@ Protect showing/restoring hidden recipes, managing collections, and editing/dele
 - Edit draft: selects route ID, handles missing/stale draft, exposes constructor mode/data, and emits no save side effect before child action.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/pages/user/components/hidden-recipies/hidden-recipies.component.ts`.
-- [ ] Add and pass tests for `src/app/pages/user/components/manage-collections/manage-collections.component.ts`.
-- [ ] Add and pass tests for `src/app/pages/draft-recipies/draft-recipies.page.ts`.
-- [ ] Add and pass tests for `src/app/pages/draft-recipies/pages/edit-draft/edit-draft.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/pages/user/components/hidden-recipies/hidden-recipies.component.ts`.
+- [x] Add and pass tests for `src/app/pages/user/components/manage-collections/manage-collections.component.ts`.
+- [x] Add and pass tests for `src/app/pages/draft-recipies/draft-recipies.page.ts`.
+- [x] Add and pass tests for `src/app/pages/draft-recipies/pages/edit-draft/edit-draft.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

@@ -322,7 +322,7 @@ export function createRecipiesServiceMock(overrides: Record<string, unknown> = {
     recipiesInRandomOrder: computed(() => recipies()),
     recipiesWithFilterEnabled: computed(() => recipies()),
     recipiesWithFilterEnabledCount: computed(() => recipies().length),
-    hiddenRecipies: computed(() => [] as Recipy[]),
+    hiddenRecipies: computed(() => recipies().filter(recipe => noShowIds().includes(recipe.id))),
     getIsRecipiesLoaded: isRecipiesLoaded.asReadonly(),
     missingIngredients: missingIngredients.asReadonly(),
     loadRecipies: vi.fn((): Observable<Recipy[]> => of([])),
@@ -831,6 +831,10 @@ export function createDuplicateCollectionNamesFixture(name = 'Saved'): string[] 
   return [name, name];
 }
 
+export function createEmptyCollectionFixture(): RecipyCollection {
+  return { name: '', recipies: [] };
+}
+
 export function createProductFixture(overrides: Partial<Product> = {}): Product {
   return {
     id: 'product-1',
@@ -854,6 +858,20 @@ export function createRecipeFixture(overrides: Partial<Recipy> = {}): Recipy {
     id: 'recipe-1', name: 'Test recipe', ingrediends: [createIngredientFixture()],
     complexity: Complexity.simple, steps: [{ description: 'Prepare', timeActive: 10, timePassive: 0 }],
     type: [], author: 'Test author', createdOn: 0, isSplitIntoGroups: false, isBaseRecipy: true,
+    ...overrides,
+  };
+}
+export function createHiddenRecipeFixture(overrides: Partial<Recipy> = {}): Recipy {
+  return createRecipeFixture({ id: 'hidden-recipe-1', name: 'Hidden recipe', ...overrides });
+}
+export function createDraftRecipeFixture(overrides: Partial<DraftRecipy> = {}): DraftRecipy {
+  return {
+    name: 'Draft recipe',
+    complexity: Complexity.simple,
+    author: 'Test author',
+    createdOn: 1_700_000_000_000,
+    isSplitIntoGroups: false,
+    isBaseRecipy: false,
     ...overrides,
   };
 }
