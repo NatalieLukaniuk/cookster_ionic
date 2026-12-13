@@ -1,9 +1,11 @@
 <ng-container *ngIf="recipy">
-  <div class="recipy-wrapper">
+  <div class="recipy-wrapper" (click)="onRecipyClicked()">
     <div class="timeline-indicator"></div>
     <div class="recipy-details">
       <span *ngIf="recipy.photo"><app-image [imagePath]="recipy.photo"></app-image></span>
-      <span class="recipy-name">{{recipy.name}}</span>
+      <span class="recipy-time">{{ recipy.endTime | date:'HH:mm' }}</span>
+      <span class="recipy-name">{{ recipy.name }}</span>
+      <span class="recipy-portions">{{ recipy.portions }} порцій, {{ recipy.amountPerPortion }} г/порцію</span>
     </div>
   </div>
 </ng-container>

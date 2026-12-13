@@ -17,6 +17,7 @@
 
 .recipy-details{
     flex-grow: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -27,4 +28,16 @@
     font-size: 10px;
     line-height: 1.1;
     padding: 2px 4px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recipy-time,
+.recipy-portions {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }

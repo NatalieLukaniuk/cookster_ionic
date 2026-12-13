@@ -1,4 +1,5 @@
 import { ElementRef, NgZone, Signal, WritableSignal, computed, signal } from '@angular/core';
+import { ComponentFixture } from '@angular/core/testing';
 import {
   ActivatedRoute,
   ActivatedRouteSnapshot,
@@ -76,6 +77,28 @@ const withOverrides = <T extends object>(defaults: T, overrides: Partial<T>): T 
   ...defaults,
   ...overrides,
 });
+
+export function setComponentInputs<T extends object>(
+  fixture: ComponentFixture<T>,
+  inputs: Partial<T>,
+): ComponentFixture<T> {
+  for (const [name, value] of Object.entries(inputs)) {
+    fixture.componentRef.setInput(name, value);
+  }
+  fixture.detectChanges();
+  return fixture;
+}
+
+export function createImageUrlFixture(path = 'recipe-1.jpg'): string {
+  return `https://example.test/images/${path}`;
+}
+
+export function createImageBlobFixture(
+  contents = 'image-data',
+  type = 'image/png',
+): Blob {
+  return new Blob([contents], { type });
+}
 
 export interface UiServiceMock {
   isLoading: WritableSignal<boolean>;

@@ -29,8 +29,8 @@ Protect low-dependency rendering used for comments, images, loading state, and c
 - `CalendarTimelineRecipyComponent`: missing/complete calendar recipe, title/time/portion rendering, and event forwarding without mutation.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/comments/comment/comment.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/image/image.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/loading-overlay/loading-overlay.component.ts`.
-- [ ] Add and pass tests for `src/app/pages/calendar/components/calendar-timeline-recipy/calendar-timeline-recipy.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/comments/comment/comment.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/image/image.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/loading-overlay/loading-overlay.component.ts`.
+- [x] Add and pass tests for `src/app/pages/calendar/components/calendar-timeline-recipy/calendar-timeline-recipy.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
