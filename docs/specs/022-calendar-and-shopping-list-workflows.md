@@ -29,8 +29,8 @@ Protect the multi-step flow from viewing portions/calendar recipes to adding ing
 - Ingredients-for-dates: tree build, recipe/date aggregation, coefficients, already-added state, add/remove/amount in list, scroll recording/restoration, teardown, and duplicate ingredients.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `view-recipies.component.ts`.
-- [ ] Add and pass multi-step tests for `add-recipy-to-calendar-modal.component.ts`.
-- [ ] Add and pass tests for `add-to-list-modal.component.ts`.
-- [ ] Add and pass tests for `ingredients-for-dates-array.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `view-recipies.component.ts`.
+- [x] Add and pass multi-step tests for `add-recipy-to-calendar-modal.component.ts`.
+- [x] Add and pass tests for `add-to-list-modal.component.ts`.
+- [x] Add and pass tests for `ingredients-for-dates-array.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

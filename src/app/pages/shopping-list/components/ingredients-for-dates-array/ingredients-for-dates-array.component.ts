@@ -1,7 +1,7 @@
 import { Component, effect, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { IonContent, ModalController } from '@ionic/angular';
 
-import * as moment from 'moment';
+import moment from 'moment';
 import { Subject, takeUntil } from 'rxjs';
 import { Ingredient } from 'src/app/models/recipies.models';
 import { NormalizeDisplayedAmountGetNumber, convertAmountToSelectedUnit, getRecipyNameById, getUnitText, isDrinkOrSoup, transformToGr } from 'src/app/pages/recipies/utils/recipy.utils';

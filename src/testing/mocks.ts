@@ -11,7 +11,7 @@ import {
 } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject, BehaviorSubject, map, of } from 'rxjs';
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import { afterEach } from 'vitest';
 import { Role, User, UserMappingItem } from 'src/app/models/auth.models';
 import { FamilyMember, Preferences } from 'src/app/models/auth.models';
@@ -51,6 +51,33 @@ export function emitIonicEvent<T>(type: string, detail: T): CustomEvent<T> {
 
 export function emitIonInputEvent(value: string | null): CustomEvent<{ value: string | null }> {
   return emitIonicEvent('ionInput', { value });
+}
+
+export interface InfiniteScrollEventMock {
+  complete: ReturnType<typeof vi.fn<() => void>>;
+  target: { complete: ReturnType<typeof vi.fn<() => void>> };
+}
+
+export function createInfiniteScrollEventMock(): InfiniteScrollEventMock {
+  const complete = vi.fn<() => void>();
+  const targetComplete = vi.fn<() => void>();
+  return { complete, target: { complete: targetComplete } };
+}
+
+export function expectInfiniteScrollDisabled(actual: boolean, expected: boolean): void {
+  expect(actual).toBe(expected);
+}
+
+export function createScrollEventMock(scrollTop: number): CustomEvent<{ scrollTop: number }> {
+  return emitIonicEvent('ionScroll', { scrollTop });
+}
+
+export function createIonContentMock() {
+  return {
+    scrollEvents: true,
+    scrollToTop: vi.fn(async () => undefined),
+    scrollToPoint: vi.fn(async (_x: number | null, _y: number, _duration?: number) => undefined),
+  };
 }
 
 export interface OverlayEventMock<T = unknown> {
