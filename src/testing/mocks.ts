@@ -8,9 +8,11 @@ import {
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject, of } from 'rxjs';
 import { vi } from 'vitest';
+import { afterEach } from 'vitest';
 import { Role, User } from 'src/app/models/auth.models';
 import { CalendarRecipyInDatabase_Reworked, RecipyForCalendar_Reworked } from 'src/app/models/calendar.models';
 import { Comment } from 'src/app/models/comments.models';
+import { Filters, RecipySorting, RecipySortingDirection } from 'src/app/models/filters.models';
 import {
   Complexity,
   Ingredient,
@@ -455,6 +457,23 @@ export function setViewport(width: number, height: number, dispatchResize = true
   if (dispatchResize) window.dispatchEvent(new Event('resize'));
 }
 
+const originalViewport = {
+  width: window.innerWidth,
+  height: window.innerHeight,
+};
+
+export function setViewportSize(width: number, height: number): void {
+  setViewport(width, height, false);
+}
+
+export function dispatchResize(): void {
+  window.dispatchEvent(new Event('resize'));
+}
+
+afterEach(() => {
+  setViewportSize(originalViewport.width, originalViewport.height);
+});
+
 export const decimalCases = [
   { label: 'zero', value: 0 },
   { label: 'negative', value: -3.25 },
@@ -543,6 +562,39 @@ export function createCalendarDatabaseItemFixture(
   };
 }
 
+export function makeFilters(overrides: Partial<Filters> = {}): Filters {
+  return {
+    ingredientsToExclude: [],
+    ingredientsToInclude: [],
+    maxPrepTime: 0,
+    tagsToShow: [],
+    tagsToExclude: [],
+    collectionsToInclude: [],
+    search: '',
+    sorting: RecipySorting.Default,
+    sortingDirection: RecipySortingDirection.SmallToBig,
+    ...overrides,
+  };
+}
+
+export function makeCalendarRecipy(
+  overrides: Partial<CalendarRecipyInDatabase_Reworked> = {},
+): CalendarRecipyInDatabase_Reworked {
+  return createCalendarDatabaseItemFixture(overrides);
+}
+
+export function createProduct(overrides: Partial<Product> = {}): Product {
+  return createProductFixture(overrides);
+}
+
+export function createIngredient(overrides: Partial<Ingredient> = {}): Ingredient {
+  return createIngredientFixture(overrides);
+}
+
+export function createRecipy(overrides: Partial<Recipy> = {}): Recipy {
+  return createRecipeFixture(overrides);
+}
+
 export function createCommentFixture(overrides: Partial<Comment> = {}): Comment {
   return {
     id: 'comment-1',
@@ -573,15 +625,6 @@ export function createUserFixture(overrides: Partial<User> = {}): User {
   };
 }
 
-export const createProduct = createProductFixture;
-export const createIngredient = createIngredientFixture;
-export const createRecipe = createRecipeFixture;
-export const createRecipy = createRecipeFixture;
-export const createCalendarItem = createCalendarItemFixture;
-export const createCalendarDatabaseItem = createCalendarDatabaseItemFixture;
-export const createComment = createCommentFixture;
-export const createShoppingList = createShoppingListFixture;
-export const createUser = createUserFixture;
 export const makeProduct = createProductFixture;
 export const makeIngredient = createIngredientFixture;
 export const makeRecipy = createRecipeFixture;

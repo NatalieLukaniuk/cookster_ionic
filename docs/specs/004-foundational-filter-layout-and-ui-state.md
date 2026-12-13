@@ -29,8 +29,8 @@ Protect shared in-memory state that drives filtering, responsive layout, loading
 - `UiService`: loading nesting/order, success and error set/reset, sidebar toggling, route/previous-route updates, and repeated calls.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/services/filter-helper.utils.ts`.
-- [ ] Add and pass tests for `src/app/filters/services/filters.service.ts`.
-- [ ] Add and pass viewport transition tests for `src/app/services/layout.service.ts`.
-- [ ] Add and pass signal-state tests for `src/app/services/ui.service.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/services/filter-helper.utils.ts`.
+- [x] Add and pass tests for `src/app/filters/services/filters.service.ts`.
+- [x] Add and pass viewport transition tests for `src/app/services/layout.service.ts`.
+- [x] Add and pass signal-state tests for `src/app/services/ui.service.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

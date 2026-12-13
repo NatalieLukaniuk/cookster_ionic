@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 
 const TABLET_MIN_WIDTH = 600;
 const TABLET_MAX_WIDTH = 800;
@@ -9,19 +9,38 @@ const TABLET_MAX_HEIGHT = 1000;
 @Injectable({
   providedIn: 'root'
 })
-export class LayoutService {
+export class LayoutService implements OnDestroy {
 
   private isLandscape$ = new BehaviorSubject<boolean>(window.innerWidth > window.innerHeight);
+  private isTrackingOrientation = false;
 
   constructor() { }
 
   trackOrientationChange() {
-    window.addEventListener("orientationchange", this.onOrientationChange)
+    if (!this.isTrackingOrientation) {
+      window.addEventListener('resize', this.onOrientationChange);
+      window.addEventListener('orientationchange', this.onOrientationChange);
+      this.isTrackingOrientation = true;
+    }
+
+    return () => this.stopTrackingOrientationChange();
   }
 
   onOrientationChange = () => {
-    const isLandscape = screen.orientation.type === 'landscape-primary';
-    this.isLandscape$.next(isLandscape);
+    this.isLandscape$.next(window.innerWidth > window.innerHeight);
+  }
+
+  ngOnDestroy(): void {
+    this.stopTrackingOrientationChange();
+    this.isLandscape$.complete();
+  }
+
+  private stopTrackingOrientationChange() {
+    if (!this.isTrackingOrientation) return;
+
+    window.removeEventListener('resize', this.onOrientationChange);
+    window.removeEventListener('orientationchange', this.onOrientationChange);
+    this.isTrackingOrientation = false;
   }
 
   getIsLandscape() {

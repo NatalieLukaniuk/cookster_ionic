@@ -1,4 +1,4 @@
-import * as moment from "moment";
+import moment from "moment";
 import { Role } from "../models/auth.models";
 import { CalendarRecipyInDatabase_Reworked } from "../models/calendar.models";
 import { Filters, RecipySorting, RecipySortingDirection } from "../models/filters.models";

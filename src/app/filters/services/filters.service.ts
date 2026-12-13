@@ -1,7 +1,9 @@
-import { DEFAULT_SORTING, DEFAULT_SORTING_DIRECTION } from './../components/sorting-filter/sorting-filter.component';
 import { Filters, RecipySorting, RecipySortingDirection } from 'src/app/models/filters.models';
 import { Subject } from 'rxjs';
 import { computed, Injectable, signal } from '@angular/core';
+
+const DEFAULT_SORTING = RecipySorting.Default;
+const DEFAULT_SORTING_DIRECTION = RecipySortingDirection.SmallToBig;
 
 const clearedFilters: Filters = {
   ingredientsToExclude: [],
@@ -23,7 +25,6 @@ export class FiltersService {
   getCurrentFilters = this.currentFilters.asReadonly();
 
   isShowWidget = computed(() => {
-    console.log(this.currentFilters())
     return !!(this.currentFilters().ingredientsToInclude.length ||
       this.currentFilters().ingredientsToExclude.length ||
       this.currentFilters().tagsToShow.length ||
