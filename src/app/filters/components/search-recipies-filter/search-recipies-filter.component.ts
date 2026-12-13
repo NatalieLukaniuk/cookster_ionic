@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FiltersService } from '../../services/filters.service';
-import { BehaviorSubject, debounce, debounceTime, Subscription } from 'rxjs';
+import { BehaviorSubject, debounceTime, Subscription } from 'rxjs';
 import { IonSearchbar } from '@ionic/angular';
 
 @Component({
@@ -11,41 +11,42 @@ import { IonSearchbar } from '@ionic/angular';
 export class SearchRecipiesFilterComponent implements OnInit, OnDestroy {
   @Input() isClearOnDestroy = true;
 
-  searchInput$ = new BehaviorSubject<string>('')
-
+  searchInput$ = new BehaviorSubject<string>('');
   value = '';
-
   sub = new Subscription();
 
   @ViewChild('searchbar') searchbar: IonSearchbar | undefined;
 
-  constructor(private filtersService: FiltersService) { }
+  constructor(private readonly filtersService: FiltersService) {}
+
   ngOnDestroy(): void {
     if (this.isClearOnDestroy) {
-      this.clear()
+      this.clear();
     }
-    this.sub.unsubscribe()
+    this.sub.unsubscribe();
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.value = this.filtersService.getCurrentFilters().search;
-    this.sub.add(this.searchInput$.pipe(
-      debounceTime(100)
-    ).subscribe(searchKey => {
-      this.filtersService.toggleSearch(searchKey);
-    }))
-    this.sub.add(this.filtersService.clearSearch$.subscribe(() => {
-      if(this.searchbar){
-        this.searchbar.value = ''
-      }
-    }))
+    this.sub.add(
+      this.searchInput$.pipe(debounceTime(100)).subscribe(searchKey => {
+        this.filtersService.toggleSearch(searchKey);
+      }),
+    );
+    this.sub.add(
+      this.filtersService.clearSearch$.subscribe(() => {
+        if (this.searchbar) {
+          this.searchbar.value = '';
+        }
+      }),
+    );
   }
 
-  onSearch(event: any) {
-    this.searchInput$.next(event.detail.value)
+  onSearch(event: CustomEvent<{ value?: string | null }>): void {
+    this.searchInput$.next(event.detail.value ?? '');
   }
 
-  clear() {
-    this.searchInput$.next('')
+  clear(): void {
+    this.searchInput$.next('');
   }
 }

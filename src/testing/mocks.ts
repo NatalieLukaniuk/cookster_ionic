@@ -1,4 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, NgZone, Signal, WritableSignal, computed, signal, Type } from '@angular/core';
+import type { GestureConfig, GestureDetail } from '@ionic/angular';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ActivatedRoute,
@@ -389,8 +390,10 @@ export function createAuthServiceMock(overrides: Record<string, unknown> = {}) {
 export function createFiltersServiceMock(overrides: Record<string, unknown> = {}) {
   const currentFilters = signal<Filters>(makeFilters());
   const isShowWidget = signal(false);
+  const search = computed(() => currentFilters().search);
   return withOverrides({
     currentFilters,
+    search,
     isShowWidgetState: isShowWidget,
     getCurrentFilters: currentFilters.asReadonly(),
     isShowWidget: isShowWidget.asReadonly(),
@@ -456,13 +459,37 @@ export function createShoppingListServiceMock(overrides: Record<string, unknown>
   }, overrides);
 }
 
-export function createDialogsServiceMock(overrides: Record<string, unknown> = {}) {
+export interface DialogConfirmationOptions {
+  confirmed?: boolean;
+  error?: unknown;
+}
+
+export function createDialogsServiceMock(
+  overrides: Record<string, unknown> = {},
+  options: DialogConfirmationOptions = {},
+) {
+  let confirmationError = options.error;
+  let confirmed = options.confirmed ?? true;
+  const openConfirmationDialog = vi.fn(async () => {
+    if (confirmationError !== undefined) {
+      throw confirmationError;
+    }
+    return { role: confirmed ? 'confirm' : 'cancel', data: undefined };
+  });
+
   return withOverrides({
     presentActionSheet: vi.fn(async () => ({ role: 'confirm', data: undefined })),
-    openConfirmationDialog: vi.fn(async () => ({ role: 'confirm', data: undefined })),
+    openConfirmationDialog,
     presentInfoToast: vi.fn(async () => undefined),
     presentInfoToastWithDismiss: vi.fn(async () => undefined),
     openModal: vi.fn(async () => undefined),
+    setConfirmationResult: (nextConfirmed: boolean) => {
+      confirmed = nextConfirmed;
+      confirmationError = undefined;
+    },
+    setConfirmationError: (error: unknown) => {
+      confirmationError = error;
+    },
   }, overrides);
 }
 
@@ -637,17 +664,63 @@ export function createToastControllerMock<T = unknown>(
 }
 
 export function createGestureControllerMock() {
+  let config: GestureConfig | undefined;
   const gesture = {
-    enable: vi.fn(),
-    destroy: vi.fn(),
+    enable: vi.fn<(enabled?: boolean) => void>(),
+    destroy: vi.fn<() => void>(),
+    onStart: vi.fn((detail: GestureDetail) => config?.onStart?.(detail)),
+    onMove: vi.fn((detail: GestureDetail) => config?.onMove?.(detail)),
+    onEnd: vi.fn((detail: GestureDetail) => config?.onEnd?.(detail)),
   };
-  return { create: vi.fn(() => gesture), gesture };
+  return {
+    create: vi.fn((nextConfig: GestureConfig) => {
+      config = nextConfig;
+      return gesture;
+    }),
+    gesture,
+    get config(): GestureConfig | undefined {
+      return config;
+    },
+  };
 }
 
-export function createDomControllerMock() {
+export interface DomControllerMockOptions {
+  queuedWrites?: boolean;
+  queuedReads?: boolean;
+}
+
+export function createDomControllerMock(options: DomControllerMockOptions = {}) {
+  const writeQueue: Array<() => void> = [];
+  const readQueue: Array<() => void> = [];
+  const read = vi.fn((callback: () => void) => {
+    if (options.queuedReads) {
+      readQueue.push(callback);
+    } else {
+      callback();
+    }
+  });
+  const write = vi.fn((callback: () => void) => {
+    if (options.queuedWrites) {
+      writeQueue.push(callback);
+    } else {
+      callback();
+    }
+  });
   return {
-    read: vi.fn((callback: () => void) => callback()),
-    write: vi.fn((callback: () => void) => callback()),
+    read,
+    write,
+    flushReads: () => {
+      while (readQueue.length > 0) {
+        readQueue.shift()?.();
+      }
+    },
+    flushWrites: () => {
+      while (writeQueue.length > 0) {
+        writeQueue.shift()?.();
+      }
+    },
+    pendingReads: () => readQueue.length,
+    pendingWrites: () => writeQueue.length,
   };
 }
 

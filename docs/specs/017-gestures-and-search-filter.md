@@ -28,8 +28,8 @@ Protect touch gestures used on lists/comments and debounced search entry before 
 - Search: initial value, debounce/cancellation on rapid typing, clear, destroy, empty/whitespace query, and no updates after teardown.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass fake-timer tests for `src/app/shared/directives/long-press.directive.ts`.
-- [ ] Add and pass tests for `src/app/shared/directives/swipe-left.directive.ts`.
-- [ ] Add and pass tests for `src/app/shared/directives/swipe-left-no-confirmation.directive.ts`.
-- [ ] Add and pass debounced tests for `search-recipies-filter.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass fake-timer tests for `src/app/shared/directives/long-press.directive.ts`.
+- [x] Add and pass tests for `src/app/shared/directives/swipe-left.directive.ts`.
+- [x] Add and pass tests for `src/app/shared/directives/swipe-left-no-confirmation.directive.ts`.
+- [x] Add and pass debounced tests for `search-recipies-filter.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

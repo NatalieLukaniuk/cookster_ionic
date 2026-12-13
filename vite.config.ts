@@ -75,6 +75,10 @@ export default defineConfig({
       'src/app/shared/components/header/header.component.spec.ts',
       'src/app/tabs/tabs.page.spec.ts',
       'src/app/shared/components/recipy-full-view/recipy-full-view.component.spec.ts',
+      'src/app/shared/directives/long-press.directive.spec.ts',
+      'src/app/shared/directives/swipe-left.directive.spec.ts',
+      'src/app/shared/directives/swipe-left-no-confirmation.directive.spec.ts',
+      'src/app/filters/components/search-recipies-filter/search-recipies-filter.component.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',
