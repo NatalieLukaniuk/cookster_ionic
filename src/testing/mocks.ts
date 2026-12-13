@@ -10,6 +10,7 @@ import {
   RouterStateSnapshot,
 } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { Observable, Subject, BehaviorSubject, map, of } from 'rxjs';
 import { expect, vi } from 'vitest';
 import { afterEach } from 'vitest';
@@ -134,6 +135,38 @@ const withOverrides = <T extends object>(defaults: T, overrides: Partial<T>): T 
   ...defaults,
   ...overrides,
 });
+
+export interface UntypedFormControlEvent {
+  control: UntypedFormControl;
+  value: unknown;
+}
+
+export function emitUntypedFormControlEvent(
+  control: UntypedFormControl,
+  value: unknown,
+): UntypedFormControlEvent {
+  control.setValue(value);
+  return { control, value };
+}
+
+export interface UntypedFormGroupEvent<T extends Record<string, unknown>> {
+  group: UntypedFormGroup;
+  value: T;
+}
+
+export function emitUntypedFormGroupEvent<T extends Record<string, unknown>>(
+  group: UntypedFormGroup,
+  value: T,
+): UntypedFormGroupEvent<T> {
+  group.patchValue(value);
+  return { group, value: { ...group.value } as T };
+}
+
+export function createLongRunScriptMock<TInput, TResult>(
+  script: (input: TInput) => TResult,
+): ReturnType<typeof vi.fn<(input: TInput) => TResult>> {
+  return vi.fn<(input: TInput) => TResult>(script);
+}
 
 export function setComponentInputs<T extends object>(
   fixture: ComponentFixture<T>,

@@ -29,8 +29,8 @@ Protect admin-only workflows for adding/updating products and applying scripted 
 - Update-products: form selection/init, dirty-change detection, submit, unchanged submit, unit/type labels, no selection, and service rejection.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/pages/admin/pages/add-product/add-product.component.ts`.
-- [ ] Add and pass tests for `src/app/pages/admin/pages/products/products.component.ts`.
-- [ ] Add and pass tests for `src/app/pages/admin/pages/recipies/recipies.component.ts`.
-- [ ] Add and pass tests for `src/app/pages/admin/pages/update-products/update-products.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/pages/admin/pages/add-product/add-product.component.ts`.
+- [x] Add and pass tests for `src/app/pages/admin/pages/products/products.component.ts`.
+- [x] Add and pass tests for `src/app/pages/admin/pages/recipies/recipies.component.ts`.
+- [x] Add and pass tests for `src/app/pages/admin/pages/update-products/update-products.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
