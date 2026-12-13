@@ -1,9 +1,11 @@
-import { ElementRef, NgZone, Signal, WritableSignal, computed, signal } from '@angular/core';
-import { ComponentFixture } from '@angular/core/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, NgZone, Signal, WritableSignal, computed, signal, Type } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ActivatedRoute,
   ActivatedRouteSnapshot,
+  provideRouter,
   Router,
+  RouterModule,
   RouterStateSnapshot,
 } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -981,4 +983,20 @@ export function createShoppingListTimestampFixture(
     lastUsed: 'Thu, 01 Jan 2026 12:00:00 GMT',
     ...overrides,
   };
+}
+
+export async function createRoutedComponent<T>(
+  component: Type<T>,
+  childComponentStubs: Type<unknown>[] = [],
+): Promise<ComponentFixture<T>> {
+  await TestBed.configureTestingModule({
+    declarations: [component, ...childComponentStubs],
+    imports: [RouterModule],
+    providers: [provideRouter([])],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  }).compileComponents();
+
+  const fixture = TestBed.createComponent(component);
+  fixture.detectChanges();
+  return fixture;
 }

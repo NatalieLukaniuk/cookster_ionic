@@ -29,8 +29,8 @@ Protect the route shells for adding a recipe and entering/administering comments
 - Assert no unexpected console errors from Ionic custom-element initialization.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass the route-shell spec for `src/app/pages/add-recipy/add-recipy.page.ts`.
-- [ ] Add and pass the route-shell spec for `src/app/pages/admin/admin.page.ts`.
-- [ ] Add and pass the spec for `src/app/pages/admin/pages/recipies-comments/recipies-comments.component.ts`.
-- [ ] Add and pass the spec for `calendar-pdf-preview-short-recipy.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass the route-shell spec for `src/app/pages/add-recipy/add-recipy.page.ts`.
+- [x] Add and pass the route-shell spec for `src/app/pages/admin/admin.page.ts`.
+- [x] Add and pass the spec for `src/app/pages/admin/pages/recipies-comments/recipies-comments.component.ts`.
+- [x] Add and pass the spec for `calendar-pdf-preview-short-recipy.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

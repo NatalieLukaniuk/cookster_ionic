@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { RecipyForCalendar_Reworked } from 'src/app/models/calendar.models';
 
 @Component({
@@ -6,12 +6,8 @@ import { RecipyForCalendar_Reworked } from 'src/app/models/calendar.models';
   templateUrl: './calendar-pdf-preview-short-recipy.component.html',
   styleUrls: ['./calendar-pdf-preview-short-recipy.component.scss'],
 })
-export class CalendarPdfPreviewShortRecipyComponent implements OnInit {
-  @Input() recipy!: RecipyForCalendar_Reworked;
-  constructor() { }
+export class CalendarPdfPreviewShortRecipyComponent {
+  @Input() recipy?: RecipyForCalendar_Reworked;
 
-  Math = Math;
-
-  ngOnInit() { }
-  
+  readonly Math = Math;
 }

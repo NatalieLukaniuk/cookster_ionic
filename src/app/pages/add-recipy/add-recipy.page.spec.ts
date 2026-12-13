@@ -1,26 +1,35 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { IonicModule } from '@ionic/angular';
+import { Component } from '@angular/core';
+import { describe, expect, it, vi } from 'vitest';
 
-import { ExploreContainerComponentModule } from '../explore-container/explore-container.module';
+import { createRoutedComponent } from 'src/testing/mocks';
 
 import { AddRecipyPage } from './add-recipy.page';
 
-describe('Tab2Page', () => {
-  let component: AddRecipyPage;
-  let fixture: ComponentFixture<AddRecipyPage>;
+@Component({
+  selector: 'app-header',
+  template: '<ion-header><ng-content></ng-content></ion-header>',
+})
+class HeaderStubComponent {}
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [AddRecipyPage],
-      imports: [IonicModule.forRoot(), ExploreContainerComponentModule]
-    }).compileComponents();
+@Component({ selector: 'app-recipy-constructor', template: '<section>constructor shell</section>' })
+class RecipyConstructorStubComponent {}
 
-    fixture = TestBed.createComponent(AddRecipyPage);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+describe('AddRecipyPage thin route shell', () => {
+  it('creates without requests and delegates to the recipe constructor', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const fetch = vi.spyOn(globalThis, 'fetch');
+    const fixture = await createRoutedComponent(
+      AddRecipyPage,
+      [HeaderStubComponent, RecipyConstructorStubComponent],
+    );
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(fixture.componentInstance).toBeTruthy();
+    expect(element.querySelector('ion-header')).not.toBeNull();
+    expect(element.querySelector('ion-content')).not.toBeNull();
+    expect(element.querySelector('ion-footer')).not.toBeNull();
+    expect(element.querySelector('app-recipy-constructor')).not.toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(consoleError).not.toHaveBeenCalled();
   });
 });

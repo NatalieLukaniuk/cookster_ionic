@@ -59,6 +59,10 @@ export default defineConfig({
       'src/app/shared/components/product-autocomplete/product-autocomplete.component.spec.ts',
       'src/app/shared/components/multiple-dates-picker-modal/multiple-dates-picker-modal.component.spec.ts',
       'src/app/shared/components/recipy-constructor/add-group-modal/add-group-modal.component.spec.ts',
+      'src/app/pages/add-recipy/add-recipy.page.spec.ts',
+      'src/app/pages/admin/admin.page.spec.ts',
+      'src/app/pages/admin/pages/recipies-comments/recipies-comments.component.spec.ts',
+      'src/app/pages/calendar/components/save-calendar-as-pdf-preview/calendar-pdf-preview-short-recipy/calendar-pdf-preview-short-recipy.component.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',
