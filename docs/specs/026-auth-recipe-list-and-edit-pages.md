@@ -28,8 +28,8 @@ Protect login/registration routing, recipe-list pagination, and loading an exist
 - Edit recipe: selects recipe from route/store, missing ID/recipe, draft/current mode, and does not save merely by rendering.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/pages/login/login.page.ts`.
-- [ ] Add and pass tests for `src/app/pages/login/register/register.page.ts`.
-- [ ] Add and pass tests for `src/app/pages/recipies/pages/all-recipies-page/recipies.page.ts`.
-- [ ] Add and pass tests for `src/app/pages/recipies/pages/edit-recipy/edit-recipy.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/pages/login/login.page.ts`.
+- [x] Add and pass tests for `src/app/pages/login/register/register.page.ts`.
+- [x] Add and pass tests for `src/app/pages/recipies/pages/all-recipies-page/recipies.page.ts`.
+- [x] Add and pass tests for `src/app/pages/recipies/pages/edit-recipy/edit-recipy.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

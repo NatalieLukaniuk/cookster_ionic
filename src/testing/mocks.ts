@@ -1,4 +1,15 @@
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef, NgZone, Signal, WritableSignal, computed, signal, Type } from '@angular/core';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  forwardRef,
+  NgZone,
+  Signal,
+  WritableSignal,
+  computed,
+  signal,
+  Type,
+} from '@angular/core';
 import type { GestureConfig, GestureDetail } from '@ionic/angular';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
@@ -10,7 +21,14 @@ import {
   RouterStateSnapshot,
 } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import {
+  ControlValueAccessor,
+  FormControl,
+  FormGroup,
+  NG_VALUE_ACCESSOR,
+  UntypedFormControl,
+  UntypedFormGroup,
+} from '@angular/forms';
 import { Observable, Subject, BehaviorSubject, map, of } from 'rxjs';
 import { expect, vi } from 'vitest';
 import { afterEach } from 'vitest';
@@ -136,6 +154,44 @@ const withOverrides = <T extends object>(defaults: T, overrides: Partial<T>): T 
   ...overrides,
 });
 
+@Component({
+  selector: 'ion-input',
+  template: '',
+  providers: [{
+    provide: NG_VALUE_ACCESSOR,
+    useExisting: forwardRef(() => MockIonInputComponent),
+    multi: true,
+  }],
+})
+export class MockIonInputComponent implements ControlValueAccessor {
+  value: unknown = null;
+  isDisabled = false;
+  private onChange: (value: unknown) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
+
+  writeValue(value: unknown): void {
+    this.value = value;
+  }
+
+  registerOnChange(fn: (value: unknown) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.isDisabled = isDisabled;
+  }
+
+  dispatchValue(value: unknown): void {
+    this.value = value;
+    this.onChange(value);
+    this.onTouched();
+  }
+}
+
 export interface UntypedFormControlEvent {
   control: UntypedFormControl;
   value: unknown;
@@ -160,6 +216,25 @@ export function emitUntypedFormGroupEvent<T extends Record<string, unknown>>(
 ): UntypedFormGroupEvent<T> {
   group.patchValue(value);
   return { group, value: { ...group.value } as T };
+}
+
+export interface CredentialsFormControls {
+  username: FormControl<string>;
+  password: FormControl<string>;
+}
+
+export function createCredentialsFormFixture(
+  overrides: Partial<{ username: string; password: string }> = {},
+): FormGroup<CredentialsFormControls> {
+  const credentials = {
+    username: 'test@example.com',
+    password: 'secret1',
+    ...overrides,
+  };
+  return new FormGroup<CredentialsFormControls>({
+    username: new FormControl(credentials.username, { nonNullable: true }),
+    password: new FormControl(credentials.password, { nonNullable: true }),
+  });
 }
 
 export function createLongRunScriptMock<TInput, TResult>(
