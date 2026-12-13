@@ -20,7 +20,7 @@ export class CollectionsActionSheetComponent implements OnInit {
     this.actionSheetItems = this.getItems();
   }
 
-  actionSheetItems: any[] = [];
+  actionSheetItems: ActionSheetButton[] = [];
 
 
   @Input() recipy!: Recipy;
@@ -44,13 +44,12 @@ export class CollectionsActionSheetComponent implements OnInit {
 
   }
 
-  onDismissed(event: any) {
+  onDismissed(event: CustomEvent<{ data?: { collection?: string } }>) {
     const selected = event.detail.data?.collection;
     if (selected) {
-      this.onCollectionSelected(selected)
+      this.onCollectionSelected(selected);
     }
-    this.dismissed.emit()
-
+    this.dismissed.emit();
   }
 
   getIsInCollection(collection: string) {
@@ -61,20 +60,20 @@ export class CollectionsActionSheetComponent implements OnInit {
 
   onCollectionSelected(collection: string) {
     const updatedCollections = this.$userCollections().map((coll) => {
-      if (coll.name === collection) {
-        if (coll.recipies && coll.recipies.includes(this.recipy.id)) {
-          coll.recipies = coll.recipies.filter((id) => id !== this.recipy.id);
-        } else if (coll.recipies && !coll.recipies.includes(this.recipy.id)) {
-          coll.recipies.push(this.recipy.id);
-        } else {
-          coll.recipies = [this.recipy.id];
-        }
+      if (coll.name !== collection) {
         return coll;
-      } else return coll;
+      }
+
+      const currentRecipies = coll.recipies ?? [];
+      const recipies = currentRecipies.includes(this.recipy.id)
+        ? currentRecipies.filter((id) => id !== this.recipy.id)
+        : [...currentRecipies, this.recipy.id];
+
+      return { ...coll, recipies };
     });
-    this.userDataService.updateCollections(updatedCollections)
+    this.userDataService.updateCollections(updatedCollections);
   }
   updateItems() {
-    this.actionSheetItems = this.getItems()
+    this.actionSheetItems = this.getItems();
   }
 }

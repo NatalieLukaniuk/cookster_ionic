@@ -28,8 +28,8 @@ Protect table display/sorting, product-density calculation, and a recipe's colle
 - `CollectionsActionSheetComponent`: initial membership, add/remove, collection sorting/labels, empty collections, duplicate recipe IDs, dismissal without update, and one update call per mutation batch.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass the spec for `src/app/pages/admin/components/admin-table/admin-table.component.ts`.
-- [ ] Add and pass the spec for `src/app/pages/admin/pages/density-calc/density-calc.component.ts`.
-- [ ] Add and pass the spec for `density-calculator-widget.component.ts`.
-- [ ] Add and pass the spec for `src/app/shared/components/collections-action-sheet/collections-action-sheet.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass the spec for `src/app/pages/admin/components/admin-table/admin-table.component.ts`.
+- [x] Add and pass the spec for `src/app/pages/admin/pages/density-calc/density-calc.component.ts`.
+- [x] Add and pass the spec for `density-calculator-widget.component.ts`.
+- [x] Add and pass the spec for `src/app/shared/components/collections-action-sheet/collections-action-sheet.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

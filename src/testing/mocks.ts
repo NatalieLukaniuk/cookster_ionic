@@ -790,6 +790,51 @@ export function freezeClockAt(value: Date | string): () => void {
   };
 }
 
+export interface AdminTableActionFixture {
+  title: string;
+  action: ReturnType<typeof vi.fn<() => void>>;
+}
+
+export type AdminTableRowFixture = Array<string | number | boolean | null | undefined | AdminTableActionFixture>;
+
+export interface AdminTableLegendFixture {
+  name: string;
+  active: boolean;
+}
+
+export interface DensityCalculatorFixture {
+  selectedUnit: MeasuringUnit;
+  quantityInSelectedUnit: number;
+  quantityInGr: number;
+  presetDensity: number;
+}
+
+export function createAdminTableRowFixture(...cells: AdminTableRowFixture): AdminTableRowFixture {
+  return cells;
+}
+
+export function createAdminTableLegendFixture(
+  overrides: Partial<AdminTableLegendFixture> = {},
+): AdminTableLegendFixture {
+  return {
+    name: 'Name',
+    active: true,
+    ...overrides,
+  };
+}
+
+export function createDensityCalculatorFixture(
+  overrides: Partial<DensityCalculatorFixture> = {},
+): DensityCalculatorFixture {
+  return {
+    selectedUnit: MeasuringUnit.tableSpoon,
+    quantityInSelectedUnit: 1,
+    quantityInGr: 1,
+    presetDensity: 0,
+    ...overrides,
+  };
+}
+
 export function createProductFixture(overrides: Partial<Product> = {}): Product {
   return {
     id: 'product-1',

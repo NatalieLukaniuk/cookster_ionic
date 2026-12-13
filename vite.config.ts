@@ -62,6 +62,10 @@ export default defineConfig({
       'src/app/pages/add-recipy/add-recipy.page.spec.ts',
       'src/app/pages/admin/admin.page.spec.ts',
       'src/app/pages/admin/pages/recipies-comments/recipies-comments.component.spec.ts',
+      'src/app/pages/admin/components/admin-table/admin-table.component.spec.ts',
+      'src/app/pages/admin/pages/density-calc/density-calc.component.spec.ts',
+      'src/app/pages/admin/pages/density-calc/density-calculator-widget/density-calculator-widget.component.spec.ts',
+      'src/app/shared/components/collections-action-sheet/collections-action-sheet.component.spec.ts',
       'src/app/pages/calendar/components/save-calendar-as-pdf-preview/calendar-pdf-preview-short-recipy/calendar-pdf-preview-short-recipy.component.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
