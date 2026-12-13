@@ -55,6 +55,10 @@ export default defineConfig({
       'src/app/shared/components/dialogs/controller-input-dialog/controller-input-dialog.component.spec.ts',
       'src/app/shared/components/dialogs/controller-list-select-dialog/controller-list-select-dialog.component.spec.ts',
       'src/app/shared/components/recipy-constructor/add-step/add-step.component.spec.ts',
+      'src/app/shared/components/input-with-autocomplete/input-with-autocomplete.component.spec.ts',
+      'src/app/shared/components/product-autocomplete/product-autocomplete.component.spec.ts',
+      'src/app/shared/components/multiple-dates-picker-modal/multiple-dates-picker-modal.component.spec.ts',
+      'src/app/shared/components/recipy-constructor/add-group-modal/add-group-modal.component.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',

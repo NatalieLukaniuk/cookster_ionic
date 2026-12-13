@@ -29,6 +29,22 @@ import {
 import { ShoppingList } from 'src/app/models/shopping-list.models';
 import type { ShoppingListTimestamp } from 'src/app/services/shopping-list.service';
 
+export interface IonModalMock<T = unknown> {
+  present: ReturnType<typeof vi.fn<() => Promise<void>>>;
+  dismiss: ReturnType<typeof vi.fn<(data?: T | null, role?: string) => Promise<boolean>>>;
+}
+
+export function createIonModalMock<T = unknown>(): IonModalMock<T> {
+  return {
+    present: vi.fn(async () => undefined),
+    dismiss: vi.fn(async () => true),
+  };
+}
+
+export function emitIonicEvent<T>(type: string, detail: T): CustomEvent<T> {
+  return new CustomEvent<T>(type, { detail, bubbles: true, composed: true });
+}
+
 export interface OverlayEventMock<T = unknown> {
   role: string;
   data: T | undefined;
@@ -783,6 +799,14 @@ export function createProductFixture(overrides: Partial<Product> = {}): Product 
     sizeChangeCoef: 1,
     ...overrides,
   };
+}
+
+export function createSuggestionFixture(value = 'Suggested item'): string {
+  return value;
+}
+
+export function createDateSelectionFixture(...values: string[]): string[] {
+  return [...values];
 }
 
 export function createIngredientFixture(overrides: Partial<Ingredient> = {}): Ingredient {

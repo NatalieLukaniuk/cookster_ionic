@@ -4,11 +4,14 @@ import {
   EventEmitter,
   Input,
   OnChanges,
-  OnInit,
   Output,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
+
+interface AutocompleteControl {
+  clear(): void;
+}
 
 @Component({
   selector: 'app-product-autocomplete',
@@ -16,25 +19,6 @@ import {
   styleUrls: ['./product-autocomplete.component.scss'],
 })
 export class ProductAutocompleteComponent implements OnChanges {
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['products'].currentValue) {
-      this.productsToDisplay = this.products.map(e => e);
-      if (this.addNewProductAsOther) {
-        const other = {
-          name: 'Інше',
-          id: 'other',
-          density: 1,
-          calories: 0,
-          defaultUnit: MeasuringUnit.gr,
-          type: ProductType.hardItem,
-          sizeChangeCoef: 1
-        }
-        this.productsToDisplay.push(other)
-      }
-    }
-
-  }
-
   @Input() products: Product[] = [];
   @Input() isAddNewProductEnabled = false;
   @Input() addNewProductAsOther = false;
@@ -43,55 +27,73 @@ export class ProductAutocompleteComponent implements OnChanges {
   @Output() onAddProduct = new EventEmitter<void>();
 
   keyword = 'name';
-
   selectedProduct: Product | null = null;
-
   initialValue: Product | null = null;
-
   presentingElement: Element | undefined | null;
-
   isSelected = false;
-
   productsToDisplay: Product[] = [];
 
-  setSelected(productId: string) {
-    const found = this.productsToDisplay.find(product => product.id === productId);
-    if (found) {
-      this.initialValue = found;
+  @ViewChild('autocomplete') autocomplete?: AutocompleteControl;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['products'] || changes['addNewProductAsOther']) {
+      this.productsToDisplay = [...(this.products ?? [])];
+      if (this.addNewProductAsOther) {
+        this.productsToDisplay.push(this.createOtherProduct());
+      }
+
+      if (this.initialValue) {
+        const refreshed = this.productsToDisplay.find(product => product.id === this.initialValue?.id);
+        if (refreshed) {
+          this.initialValue = refreshed;
+        } else {
+          this.onClearSearch();
+        }
+      }
     }
   }
 
-  selectEvent(item: Product) {
+  setSelected(productId: string): void {
+    this.initialValue = this.productsToDisplay.find(product => product.id === productId) ?? null;
+  }
+
+  selectEvent(item: Product): void {
     this.isSelected = true;
+    this.selectedProduct = item;
     this.productSelected.emit(item);
   }
 
-  onClearSearch() {
+  onClearSearch(): void {
     this.isSelected = false;
     this.selectedProduct = null;
     this.initialValue = null;
   }
 
-  @ViewChild('autocomplete') autocomplete: any;
-  clearSearch() {
-    this.autocomplete.clear();
+  clearSearch(): void {
+    this.onClearSearch();
+    this.autocomplete?.clear();
   }
 
-  addNewProduct() {
+  addNewProduct(): void {
     this.onAddProduct.emit();
   }
 
-  onAddAsOther() {
-    const other = {
+  onAddAsOther(): void {
+    const other = this.createOtherProduct();
+    this.isSelected = true;
+    this.selectedProduct = other;
+    this.productSelected.emit(other);
+  }
+
+  private createOtherProduct(): Product {
+    return {
       name: 'Інше',
       id: 'other',
       density: 1,
       calories: 0,
       defaultUnit: MeasuringUnit.gr,
       type: ProductType.hardItem,
-      sizeChangeCoef: 1
-    }
-    this.isSelected = true;
-    this.productSelected.emit(other)
+      sizeChangeCoef: 1,
+    };
   }
 }

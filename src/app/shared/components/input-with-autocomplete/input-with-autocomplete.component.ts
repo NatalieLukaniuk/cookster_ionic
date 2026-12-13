@@ -1,11 +1,16 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+
+interface AutocompleteControl {
+  clear(): void;
+  close(): void;
+}
 
 @Component({
   selector: 'app-input-with-autocomplete',
   templateUrl: './input-with-autocomplete.component.html',
   styleUrls: ['./input-with-autocomplete.component.scss']
 })
-export class InputWithAutocompleteComponent {
+export class InputWithAutocompleteComponent implements OnChanges {
   @Input() suggestions: string[] = [];
   @Input() placeholder: string = '';
 
@@ -13,27 +18,40 @@ export class InputWithAutocompleteComponent {
   isSelected = false;
 
   inputItem: string = '';
+  initialValue: string = '';
 
-  initialValue: string = ''
+  @ViewChild('autocomplete') autocomplete?: AutocompleteControl;
 
-  setSelected(value: string) {
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['suggestions'] || !this.initialValue) {
+      return;
+    }
+
+    if (!this.suggestions.includes(this.initialValue)) {
+      this.isSelected = false;
+      this.initialValue = '';
+    }
+  }
+
+  setSelected(value: string): void {
     this.initialValue = value;
   }
 
-  selectEvent(item: string) {
+  selectEvent(item: string): void {
     this.isSelected = true;
     this.itemSelected.emit(item);
-    this.autocomplete.close();
+    this.autocomplete?.close();
   }
 
-  onClearSearch() {
+  onClearSearch(): void {
     this.isSelected = false;
     this.initialValue = '';
+    this.inputItem = '';
   }
 
-  @ViewChild('autocomplete') autocomplete: any;
-  clearSearch() {
-    this.autocomplete.clear();
-    this.autocomplete.close();
+  clearSearch(): void {
+    this.onClearSearch();
+    this.autocomplete?.clear();
+    this.autocomplete?.close();
   }
 }

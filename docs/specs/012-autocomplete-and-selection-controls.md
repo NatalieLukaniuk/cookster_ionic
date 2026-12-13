@@ -28,8 +28,8 @@ Protect text/product selection, Ionic date selection, and recipe group managemen
 - `AddGroupModalComponent`: existing group name changes, duplicates, whitespace, add/remove behavior, `areSetsEqual` usage, cancel, and confirm output cloning.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/shared/components/input-with-autocomplete/input-with-autocomplete.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/product-autocomplete/product-autocomplete.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/multiple-dates-picker-modal/multiple-dates-picker-modal.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/recipy-constructor/add-group-modal/add-group-modal.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/shared/components/input-with-autocomplete/input-with-autocomplete.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/product-autocomplete/product-autocomplete.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/multiple-dates-picker-modal/multiple-dates-picker-modal.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/recipy-constructor/add-group-modal/add-group-modal.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
