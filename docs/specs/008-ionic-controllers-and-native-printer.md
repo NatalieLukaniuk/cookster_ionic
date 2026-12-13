@@ -27,7 +27,7 @@ Protect shared dialogs, admin table construction, and printer invocation used by
 - `TableService`: recipe/product column data, sorting/display labels, missing product/ingredient, date formatting (`moment` baseline), empty datasets, and dialog usage on exceptional rows.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass overlay-controller tests for `src/app/services/dialogs.service.ts`.
-- [ ] Add and pass mocked-printer tests for `src/app/services/save-as-pdf.service.ts`.
-- [ ] Add and pass table-building tests for `src/app/pages/admin/services/table.service.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass overlay-controller tests for `src/app/services/dialogs.service.ts`.
+- [x] Add and pass mocked-printer tests for `src/app/services/save-as-pdf.service.ts`.
+- [x] Add and pass table-building tests for `src/app/pages/admin/services/table.service.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

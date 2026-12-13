@@ -38,18 +38,24 @@ export interface OverlayMock<T = unknown> {
   onWillDismiss: ReturnType<typeof vi.fn>;
   onDidDismiss: ReturnType<typeof vi.fn>;
   setDismissResult: (role: string, data?: T) => void;
+  setPresentError: (error?: unknown) => void;
 }
 
 export function createOverlayMock<T = unknown>(
-  options: { role?: string; data?: T } = {},
+  options: { role?: string; data?: T; presentError?: unknown } = {},
 ): OverlayMock<T> {
   let result: OverlayEventMock<T> = {
     role: options.role ?? 'confirm',
     data: options.data,
   };
+  let presentError = options.presentError;
 
   return {
-    present: vi.fn(async () => undefined),
+    present: vi.fn(async () => {
+      if (presentError !== undefined) {
+        throw presentError;
+      }
+    }),
     dismiss: vi.fn(async (role?: string, data?: T) => {
       result = { role: role ?? result.role, data: data ?? result.data };
       return true;
@@ -58,6 +64,9 @@ export function createOverlayMock<T = unknown>(
     onDidDismiss: vi.fn(async () => ({ ...result })),
     setDismissResult: (role, data) => {
       result = { role, data };
+    },
+    setPresentError: (error = new Error('Overlay presentation failed')) => {
+      presentError = error;
     },
   };
 }
@@ -532,22 +541,22 @@ export function createCommentsApiServiceMock(overrides: Partial<CommentsApiServi
   }, overrides);
 }
 
-export function createModalControllerMock(
-  overlay: OverlayMock = createOverlayMock(),
+export function createModalControllerMock<T = unknown>(
+  overlay: OverlayMock<T> = createOverlayMock<T>(),
 ) {
-  return { create: vi.fn(async () => overlay), dismiss: vi.fn(async () => true), overlay };
+  return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
 }
 
-export function createActionSheetControllerMock(
-  overlay: OverlayMock = createOverlayMock(),
+export function createActionSheetControllerMock<T = unknown>(
+  overlay: OverlayMock<T> = createOverlayMock<T>(),
 ) {
-  return { create: vi.fn(async () => overlay), dismiss: vi.fn(async () => true), overlay };
+  return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
 }
 
-export function createToastControllerMock(
-  overlay: OverlayMock = createOverlayMock(),
+export function createToastControllerMock<T = unknown>(
+  overlay: OverlayMock<T> = createOverlayMock<T>(),
 ) {
-  return { create: vi.fn(async () => overlay), dismiss: vi.fn(async () => true), overlay };
+  return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
 }
 
 export function createGestureControllerMock() {

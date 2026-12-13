@@ -8,14 +8,11 @@ export class SaveAsPdfService {
 
   constructor() { }
 
-  public captureScreen(contentId: string, documentName: string) {
+  public captureScreen(contentId: string, documentName: string): Promise<void> | undefined {
     const toPrint = document.getElementById(contentId)
     if(toPrint){
-      Printer.print({content: toPrint.outerHTML})
+      return Printer.print({content: toPrint.outerHTML})
     }
-    
-
-
-
+    return undefined;
   }
 }

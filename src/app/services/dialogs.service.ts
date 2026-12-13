@@ -106,7 +106,7 @@ export class DialogsService {
       },
       cssClass: 'recipy-modal'
     });
-    modal.present();
+    await modal.present();
 
     const { role } = await modal.onWillDismiss();
 

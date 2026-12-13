@@ -1,7 +1,7 @@
+import moment from 'moment';
 import { DishType, Ingredient, Product } from './../../../models/recipies.models';
 import { Injectable } from '@angular/core';
 import { Recipy } from 'src/app/models/recipies.models';
-import * as moment from 'moment';
 import { DialogsService, ModalType } from 'src/app/services/dialogs.service';
 import { DataMappingService } from 'src/app/services/data-mapping.service';
 
@@ -12,6 +12,9 @@ export class TableService {
   constructor(private dialog: DialogsService, private datamapping: DataMappingService) { }
 
   buildTable(object: Object[]): string[][] {
+    if (object.length === 0) {
+      return [];
+    }
     let data = [];
     let firstRow = Object.keys(object[0]);
     data.push(firstRow);
