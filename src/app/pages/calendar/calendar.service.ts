@@ -64,5 +64,4 @@ export class OpenedRecipiesGuardService {
     }
     return isOpenedRecipies
   }
-
 }

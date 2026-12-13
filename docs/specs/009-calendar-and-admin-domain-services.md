@@ -29,8 +29,8 @@ Protect calendar navigation state and density-change propagation before calendar
 - `ShoppingListService`: update list/timestamps, sort stable ties, load empty persisted timestamps, and preserve list state during rejected user-data persistence.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/pages/admin/services/admin.service.ts`.
-- [ ] Add and pass tests for `src/app/pages/calendar/calendar-reworked.service.ts`.
-- [ ] Add and pass tests for `src/app/pages/calendar/calendar.service.ts` and its guard.
-- [ ] Add and pass tests for `src/app/services/shopping-list.service.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/pages/admin/services/admin.service.ts`.
+- [x] Add and pass tests for `src/app/pages/calendar/calendar-reworked.service.ts`.
+- [x] Add and pass tests for `src/app/pages/calendar/calendar.service.ts` and its guard.
+- [x] Add and pass tests for `src/app/services/shopping-list.service.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

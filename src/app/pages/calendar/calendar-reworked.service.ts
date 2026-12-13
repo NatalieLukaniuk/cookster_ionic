@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import * as moment from 'moment';
+import moment from 'moment';
 import { RecipyForCalendar_Reworked } from 'src/app/models/calendar.models';
 import { UserDataService } from 'src/app/services/user-data.service';
 import { getCurrentDayRecipies } from './calendar.utils';

@@ -45,33 +45,32 @@ export class ShoppingListService {
   }
 
   updateTimeStamp(list: ShoppingList) {
+    const lastUsed = new Date().toUTCString();
+    const currentTimestamps = this.$shoppingTimestamps();
+    const updatedTimestamps = currentTimestamps.find(item => item.name === list.name)
+      ? currentTimestamps.map(item => item.name === list.name ? { ...item, lastUsed } : item)
+      : currentTimestamps.concat([{ name: list.name, lastUsed }]);
 
-    this.$shoppingTimestamps.update(currentTimestamps => {
-      if (!currentTimestamps) {
-        return [{ name: list.name, lastUsed: new Date().toUTCString() }]
-      } else if (!currentTimestamps.find(item => item.name === list.name)) {
-        return currentTimestamps.concat([{ name: list.name, lastUsed: new Date().toUTCString() }])
-      } else {
-        return currentTimestamps.map(item => {
-          if (item.name === list.name) {
-            return { ...item, lastUsed: new Date().toUTCString() }
-          } else return item
-        })
-      }
-    })
-    this.setTimeStamps(this.$shoppingTimestamps())
-
+    this.setTimeStamps(updatedTimestamps);
+    this.$shoppingTimestamps.set(updatedTimestamps);
   }
 
   sortListByTimestamps(list: ShoppingList[], timestamps: ShoppingListTimestamp[]) {
     list.sort((a, b) => {
       const aTimestamp = timestamps.find(item => item.name === a.name)?.lastUsed;
       const bTimestamp = timestamps.find(item => item.name === b.name)?.lastUsed;
-      if (!bTimestamp) {
+      if (!aTimestamp && !bTimestamp) {
+        return 0
+      } else if (!bTimestamp) {
         return -1
       } else if (!aTimestamp) {
         return 1
       } else {
+        const aTime = new Date(aTimestamp).valueOf();
+        const bTime = new Date(bTimestamp).valueOf();
+        if (aTime === bTime) {
+          return 0
+        }
         return getIsNewer(new Date(aTimestamp), new Date(bTimestamp)) ? -1 : 1;
       }
     })

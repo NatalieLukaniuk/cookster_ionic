@@ -6,7 +6,7 @@ import {
   RouterStateSnapshot,
 } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { Observable, Subject, of } from 'rxjs';
+import { Observable, Subject, BehaviorSubject, map, of } from 'rxjs';
 import { vi } from 'vitest';
 import { afterEach } from 'vitest';
 import { Role, User, UserMappingItem } from 'src/app/models/auth.models';
@@ -26,6 +26,7 @@ import {
   RecipyCollection,
 } from 'src/app/models/recipies.models';
 import { ShoppingList } from 'src/app/models/shopping-list.models';
+import type { ShoppingListTimestamp } from 'src/app/services/shopping-list.service';
 
 export interface OverlayEventMock<T = unknown> {
   role: string;
@@ -196,6 +197,8 @@ export function createRecipiesServiceMock(overrides: Record<string, unknown> = {
     recipies,
     isRecipiesLoaded,
     missingIngredientsState: missingIngredients,
+    setRecipies: (next: Recipy[]) => recipies.set(structuredClone(next)),
+    resetRecipies: () => recipies.set([]),
     getRecipies: recipies.asReadonly(),
     recipiesInRandomOrder: computed(() => recipies()),
     recipiesWithFilterEnabled: computed(() => recipies()),
@@ -387,8 +390,12 @@ export function createCommentsServiceMock(overrides: Record<string, unknown> = {
 }
 
 export function createShoppingListServiceMock(overrides: Record<string, unknown> = {}) {
+  const shoppingTimestamps = signal<ShoppingListTimestamp[]>([]);
   return withOverrides({
-    shoppingListTimestamps: signal([]).asReadonly(),
+    shoppingTimestamps,
+    shoppingListTimestamps: shoppingTimestamps.asReadonly(),
+    setTimestamps: (timestamps: ShoppingListTimestamp[]) => shoppingTimestamps.set(structuredClone(timestamps)),
+    resetTimestamps: () => shoppingTimestamps.set([]),
     updateShoppingList: vi.fn(),
     loadTimestamps: vi.fn(),
     updateTimeStamp: vi.fn(),
@@ -426,8 +433,12 @@ export function createAdminServiceMock(overrides: Record<string, unknown> = {}) 
 }
 
 export function createCalendarServiceMock(overrides: Record<string, unknown> = {}) {
+  const openedRecipies = signal<RecipyForCalendar_Reworked[]>([]);
   return withOverrides({
-    getOpenedRecipies: signal<RecipyForCalendar_Reworked[]>([]).asReadonly(),
+    openedRecipies,
+    getOpenedRecipies: openedRecipies.asReadonly(),
+    setOpenedRecipies: (recipies: RecipyForCalendar_Reworked[]) => openedRecipies.set(structuredClone(recipies)),
+    resetOpenedRecipies: () => openedRecipies.set([]),
     openRecipy: vi.fn(),
     closeRecipy: vi.fn(),
     updateOpenedRecipies: vi.fn(),
@@ -575,25 +586,53 @@ export function createDomControllerMock() {
 }
 
 export function createRouterMock(overrides: Record<string, unknown> = {}) {
+  const navigate = vi.fn(async () => true);
+  const navigateByUrl = vi.fn(async () => true);
   return withOverrides({
     events: new Subject<unknown>(),
     url: '/',
-    navigate: vi.fn(async () => true),
-    navigateByUrl: vi.fn(async () => true),
+    navigate,
+    navigateByUrl,
     createUrlTree: vi.fn(() => ({})),
     serializeUrl: vi.fn(() => '/'),
     isActive: vi.fn(() => false),
+    resetNavigation: vi.fn(() => {
+      navigate.mockClear();
+      navigateByUrl.mockClear();
+    }),
   }, overrides);
 }
 
-export function createActivatedRouteMock(overrides: Record<string, unknown> = {}) {
-  const snapshot = {} as ActivatedRouteSnapshot;
+export interface ActivatedRouteSnapshotState {
+  params?: Record<string, string>;
+  queryParams?: Record<string, string>;
+}
+
+export function createActivatedRouteMock(
+  overrides: Record<string, unknown> = {},
+  initialSnapshot: ActivatedRouteSnapshotState = {},
+) {
+  const params = new BehaviorSubject(initialSnapshot.params ?? {});
+  const queryParams = new BehaviorSubject(initialSnapshot.queryParams ?? {});
+  const snapshot = {
+    params: params.value,
+    queryParams: queryParams.value,
+  } as ActivatedRouteSnapshot;
+  const mutableSnapshot = snapshot as unknown as ActivatedRouteSnapshotState;
+  const setSnapshot = (next: ActivatedRouteSnapshotState) => {
+    mutableSnapshot.params = next.params ?? {};
+    mutableSnapshot.queryParams = next.queryParams ?? {};
+    params.next(mutableSnapshot.params ?? {});
+    queryParams.next(mutableSnapshot.queryParams ?? {});
+  };
   return withOverrides({
     snapshot,
-    params: of({}),
-    queryParams: of({}),
-    paramMap: of({ get: () => null }),
-    queryParamMap: of({ get: () => null }),
+    params: params.asObservable(),
+    queryParams: queryParams.asObservable(),
+    paramMap: params.pipe(map(paramsValue => new Map(Object.entries(paramsValue)))),
+    queryParamMap: queryParams.pipe(map(paramsValue => new Map(Object.entries(paramsValue)))),
+    setSnapshot,
+    resetSnapshot: () => setSnapshot({}),
     data: of({}),
     fragment: of(null),
     url: of([]),
@@ -870,3 +909,13 @@ export type RouterProvider = Pick<Router, 'navigate'>;
 export type HttpProvider = Pick<HttpClient, 'get' | 'post' | 'put' | 'patch' | 'delete'>;
 export type ActivatedRouteProvider = Pick<ActivatedRoute, 'snapshot' | 'params' | 'queryParams'>;
 export type RouterStateSnapshotMock = Partial<RouterStateSnapshot>;
+
+export function createShoppingListTimestampFixture(
+  overrides: Partial<ShoppingListTimestamp> = {},
+): ShoppingListTimestamp {
+  return {
+    name: 'Weekly groceries',
+    lastUsed: 'Thu, 01 Jan 2026 12:00:00 GMT',
+    ...overrides,
+  };
+}
