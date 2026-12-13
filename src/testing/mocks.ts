@@ -455,6 +455,30 @@ export function setViewport(width: number, height: number, dispatchResize = true
   if (dispatchResize) window.dispatchEvent(new Event('resize'));
 }
 
+export const decimalCases = [
+  { label: 'zero', value: 0 },
+  { label: 'negative', value: -3.25 },
+  { label: 'fractional', value: 0.5 },
+  { label: 'very small', value: 0.001 },
+  { label: 'very large', value: 1_000_000_000 },
+] as const;
+
+export function freezeClockAt(value: Date | string): () => void {
+  const previousTimeZone = process.env['TZ'];
+  process.env['TZ'] = 'UTC';
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(value));
+
+  return () => {
+    vi.useRealTimers();
+    if (previousTimeZone === undefined) {
+      delete process.env['TZ'];
+    } else {
+      process.env['TZ'] = previousTimeZone;
+    }
+  };
+}
+
 export function createProductFixture(overrides: Partial<Product> = {}): Product {
   return {
     id: 'product-1',
@@ -558,6 +582,9 @@ export const createCalendarDatabaseItem = createCalendarDatabaseItemFixture;
 export const createComment = createCommentFixture;
 export const createShoppingList = createShoppingListFixture;
 export const createUser = createUserFixture;
+export const makeProduct = createProductFixture;
+export const makeIngredient = createIngredientFixture;
+export const makeRecipy = createRecipeFixture;
 
 // These aliases keep the fixtures discoverable under both "fixture" and "mock" naming.
 export const createProductMock = createProductFixture;

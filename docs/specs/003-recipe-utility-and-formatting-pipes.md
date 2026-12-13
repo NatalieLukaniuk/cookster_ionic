@@ -29,8 +29,8 @@ Lock down recipe-unit conversion, display formatting, preparation-time formattin
 - `normalize-time.pipe.ts`: zero, sub-minute, 60-minute rollover, multi-hour values, invalid values, and string/number inputs accepted by the current API.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass table-driven tests for `src/app/pages/recipies/utils/recipy.utils.ts`.
-- [ ] Add and pass `src/app/shared/pipes/last-prepared-date.pipe.ts` tests.
-- [ ] Add and pass `src/app/shared/pipes/normalize-displayed-amount.pipe.ts` tests.
-- [ ] Add and pass `src/app/shared/pipes/normalize-time.pipe.ts` tests.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass table-driven tests for `src/app/pages/recipies/utils/recipy.utils.ts`.
+- [x] Add and pass `src/app/shared/pipes/last-prepared-date.pipe.ts` tests.
+- [x] Add and pass `src/app/shared/pipes/normalize-displayed-amount.pipe.ts` tests.
+- [x] Add and pass `src/app/shared/pipes/normalize-time.pipe.ts` tests.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
