@@ -1,14 +1,9 @@
 import { FiltersService } from './../../services/filters.service';
 import { DataMappingService } from 'src/app/services/data-mapping.service';
-import { Component, OnInit, OnDestroy, inject } from '@angular/core';
-
-import { Subject, takeUntil } from 'rxjs';
-import { Filters, RecipySorting, RecipySortingDirection } from 'src/app/models/filters.models';
-import { Product, DishType } from 'src/app/models/recipies.models';
-
-import { areObjectsEqual } from 'src/app/services/comparison';
+import { Component, inject } from '@angular/core';
+import { RecipySorting, RecipySortingDirection } from 'src/app/models/filters.models';
+import { DishType } from 'src/app/models/recipies.models';
 import { DEFAULT_SORTING, DEFAULT_SORTING_DIRECTION } from '../sorting-filter/sorting-filter.component';
-import { ProductsService } from 'src/app/services/products.service';
 
 @Component({
   selector: 'app-active-filters-widget',
@@ -16,36 +11,33 @@ import { ProductsService } from 'src/app/services/products.service';
   styleUrls: ['./active-filters-widget.component.scss'],
 })
 export class ActiveFiltersWidgetComponent {
-  productsService = inject(ProductsService);
-  filtersService = inject(FiltersService)
+  filtersService = inject(FiltersService);
 
   $currentFilters = this.filtersService.getCurrentFilters;
-  $products = this.productsService.getProducts;
 
   DEFAULT_SORTING = DEFAULT_SORTING;
   DEFAULT_SORTING_DIRECTION = DEFAULT_SORTING_DIRECTION;
   RecipySortingDirection = RecipySortingDirection;
 
-  constructor(
-    public recipiesService: DataMappingService,
-  ) {  }
+  constructor(public recipiesService: DataMappingService) { }
 
-  getTagsText(tag: DishType) {
-    return DishType[tag];
+  getTagsText(tag: number): string {
+    return DishType[tag] ?? '';
   }
 
-  removeTagToShow(tag: DishType) {
+  removeTagToShow(tag: DishType): void {
     this.filtersService.toggleTagToShow(tag);
   }
 
-  removeTagToExclude(tag: DishType) {
+  removeTagToExclude(tag: DishType): void {
     this.filtersService.toggleTagToExclude(tag);
   }
 
-  removeIngrToInclude(tag: string) {
+  removeIngrToInclude(tag: string): void {
     this.filtersService.toggleIngredsToshow(tag);
   }
-  removeIngrToExclude(tag: string) {
+
+  removeIngrToExclude(tag: string): void {
     this.filtersService.toggleIngredsToNotshow(tag);
   }
 
@@ -53,16 +45,16 @@ export class ActiveFiltersWidgetComponent {
     return this.recipiesService.getProductNameById(ingr);
   }
 
-  removeCollection(collection: string) {
-    this.filtersService.toggleCollectionToShow(collection)
+  removeCollection(collection: string): void {
+    this.filtersService.toggleCollectionToShow(collection);
   }
 
-  get isShowWidget() {
-    return this.filtersService.isShowWidget
+  get isShowWidget(): boolean {
+    return this.filtersService.isShowWidget();
   }
 
-  removeSearch() {
-    this.filtersService.clearSearch()
+  removeSearch(): void {
+    this.filtersService.clearSearch();
   }
 
   getOptionLabel(value: RecipySorting | string): string {
@@ -71,11 +63,11 @@ export class ActiveFiltersWidgetComponent {
       case RecipySorting.ByActivePreparationTime: return 'за активним часом приготування';
       case RecipySorting.ByLastPrepared: return 'за останнім приготуванням';
       case RecipySorting.ByTotalPreparationTime: return 'за загальним часом приготування';
-      default: return ''
+      default: return '';
     }
   }
 
-  clearSorting(){
-    this.filtersService.resetSortingToDefault()
+  clearSorting(): void {
+    this.filtersService.resetSortingToDefault();
   }
 }

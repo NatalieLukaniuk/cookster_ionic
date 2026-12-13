@@ -14,11 +14,13 @@ export class SortingFilterComponent {
   filtersService = inject(FiltersService);
   isUserLoggedIn = input(false);
 
-  excludedSortingOptions = computed(() => this.isUserLoggedIn()? [] : [RecipySorting.ByLastPrepared]);
+  excludedSortingOptions = computed(() => this.isUserLoggedIn()
+    ? []
+    : [RecipySorting.ByLastPrepared]);
 
   sortingOptions = computed(() => Object.values(RecipySorting)
-  .filter(entry => typeof (entry) === 'number')
-  .filter((option) => !this.excludedSortingOptions().includes(option as RecipySorting))) ;
+    .filter((entry): entry is RecipySorting => typeof entry === 'number')
+    .filter(option => !this.excludedSortingOptions().includes(option)));
 
   $sortingDirection = computed(() => this.filtersService.getCurrentFilters().sortingDirection);
   $sorting = computed(() => this.filtersService.getCurrentFilters().sorting);
@@ -29,24 +31,19 @@ export class SortingFilterComponent {
       case RecipySorting.ByActivePreparationTime: return 'активним часом приготування';
       case RecipySorting.ByLastPrepared: return 'останнім приготуванням';
       case RecipySorting.ByTotalPreparationTime: return 'загальним часом приготування';
-      default: return ''
+      default: return '';
     }
   }
 
   RecipySortingDirection = RecipySortingDirection;
-
   sortingValue: RecipySorting = DEFAULT_SORTING;
   DEFAULT_SORTING = DEFAULT_SORTING;
 
-  onSortingChange(event: any) {
-    this.filtersService.toggleSorting(event.detail.value)
+  onSortingChange(event: CustomEvent<{ value: RecipySorting }>): void {
+    this.filtersService.toggleSorting(event.detail.value);
   }
 
-  toggleSortingDirection() {
-    this.filtersService.toggleSortingDirection()
+  toggleSortingDirection(): void {
+    this.filtersService.toggleSortingDirection();
   }
-
-
-
-
 }

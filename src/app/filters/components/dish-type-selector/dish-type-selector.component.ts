@@ -14,17 +14,20 @@ export class DishTypeSelectorComponent {
   constructor(public filtersService: FiltersService,) { }
 
   tags = Object.values(DishType).filter(
-      (value) => typeof value === 'number'
-    ) as number[]
+    (value): value is DishType => typeof value === 'number',
+  );
 
-  checkedTags = computed(() => this.isTagsToShow()? this.filtersService.getCurrentFilters().tagsToShow : this.filtersService.getCurrentFilters().tagsToExclude) 
+  checkedTags = computed(() => this.isTagsToShow()
+    ? this.filtersService.getCurrentFilters().tagsToShow
+    : this.filtersService.getCurrentFilters().tagsToExclude);
 
-  getTagsText(tag: DishType) {
-    return DishType[tag];
+  getTagsText(tag: number): string {
+    return DishType[tag] ?? '';
   }
 
-  onTagCheck(tag: DishType) {
-    this.isTagsToShow() ? this.filtersService.toggleTagToShow(tag) : this.filtersService.toggleTagToExclude(tag);
+  onTagCheck(tag: DishType): void {
+    this.isTagsToShow()
+      ? this.filtersService.toggleTagToShow(tag)
+      : this.filtersService.toggleTagToExclude(tag);
   }
-
 }

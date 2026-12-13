@@ -20,6 +20,7 @@ import { Comment } from 'src/app/models/comments.models';
 import { Filters, RecipySorting, RecipySortingDirection } from 'src/app/models/filters.models';
 import {
   Complexity,
+  DishType,
   DraftRecipy,
   Ingredient,
   MeasuringUnit,
@@ -387,49 +388,121 @@ export function createAuthServiceMock(overrides: Record<string, unknown> = {}) {
   }, overrides);
 }
 
-export function createFiltersServiceMock(overrides: Record<string, unknown> = {}) {
+export interface FiltersServiceMock {
+  currentFilters: WritableSignal<Filters>;
+  search: Signal<string>;
+  isShowWidgetState: WritableSignal<boolean>;
+  getCurrentFilters: Signal<Filters>;
+  isShowWidget: Signal<boolean>;
+  clearSearch$: Subject<void>;
+  clearSearch: ReturnType<typeof vi.fn<() => void>>;
+  toggleIngredsToshow: ReturnType<typeof vi.fn<(id: string) => void>>;
+  toggleIngredsToNotshow: ReturnType<typeof vi.fn<(id: string) => void>>;
+  toggleTagToShow: ReturnType<typeof vi.fn<(tag: number) => void>>;
+  toggleTagToExclude: ReturnType<typeof vi.fn<(tag: number) => void>>;
+  toggleCollectionToShow: ReturnType<typeof vi.fn<(name: string) => void>>;
+  toggleSearch: ReturnType<typeof vi.fn<(search: string) => void>>;
+  toggleSorting: ReturnType<typeof vi.fn<(sorting: RecipySorting) => void>>;
+  toggleSortingDirection: ReturnType<typeof vi.fn<() => void>>;
+  resetSortingToDefault: ReturnType<typeof vi.fn<() => void>>;
+  resetFilters: ReturnType<typeof vi.fn<() => void>>;
+}
+
+export function createFiltersServiceMock(
+  overrides: Partial<FiltersServiceMock> = {},
+): FiltersServiceMock {
   const currentFilters = signal<Filters>(makeFilters());
-  const isShowWidget = signal(false);
+  const isShowWidgetState = signal(false);
   const search = computed(() => currentFilters().search);
+  const isShowWidget = computed(() => {
+    const filters = currentFilters();
+    return !!(
+      filters.ingredientsToInclude.length ||
+      filters.ingredientsToExclude.length ||
+      filters.tagsToShow.length ||
+      filters.tagsToExclude.length ||
+      filters.maxPrepTime ||
+      filters.collectionsToInclude.length ||
+      filters.search.length ||
+      filters.sorting !== RecipySorting.Default ||
+      filters.sortingDirection !== RecipySortingDirection.SmallToBig
+    );
+  });
   return withOverrides({
     currentFilters,
     search,
-    isShowWidgetState: isShowWidget,
+    isShowWidgetState,
     getCurrentFilters: currentFilters.asReadonly(),
-    isShowWidget: isShowWidget.asReadonly(),
+    isShowWidget,
     clearSearch$: new Subject<void>(),
     clearSearch: vi.fn(() => {
       currentFilters.update(filters => ({ ...filters, search: '' }));
     }),
-    toggleIngredsToshow: vi.fn(),
-    toggleIngredsToNotshow: vi.fn(),
-    toggleTagToShow: vi.fn(),
-    toggleTagToExclude: vi.fn(),
-    toggleCollectionToShow: vi.fn(),
-    toggleSearch: vi.fn((search: string) => currentFilters.update(filters => ({ ...filters, search })),
+    toggleIngredsToshow: vi.fn<(id: string) => void>(),
+    toggleIngredsToNotshow: vi.fn<(id: string) => void>(),
+    toggleTagToShow: vi.fn<(tag: number) => void>(),
+    toggleTagToExclude: vi.fn<(tag: number) => void>(),
+    toggleCollectionToShow: vi.fn<(name: string) => void>(),
+    toggleSearch: vi.fn((nextSearch: string) => currentFilters.update(filters => ({
+      ...filters,
+      search: nextSearch,
+    })),
     ),
-    toggleSorting: vi.fn(),
-    toggleSortingDirection: vi.fn(),
-    resetSortingToDefault: vi.fn(),
+    toggleSorting: vi.fn<(sorting: RecipySorting) => void>(),
+    toggleSortingDirection: vi.fn<() => void>(),
+    resetSortingToDefault: vi.fn<() => void>(),
     resetFilters: vi.fn(() => currentFilters.set(makeFilters())),
   }, overrides);
 }
 
-export function createDataMappingServiceMock(overrides: Record<string, unknown> = {}) {
+export interface DataMappingServiceMock {
+  getIngredientText: ReturnType<typeof vi.fn<(ingredient: Ingredient) => string>>;
+  getProductNameById: ReturnType<typeof vi.fn<(id: string) => string>>;
+  getProductIdByName: ReturnType<typeof vi.fn<(name: string) => string>>;
+  getProductById: ReturnType<typeof vi.fn<(id: string) => Product | undefined>>;
+  getDefaultMU: ReturnType<typeof vi.fn<(id: string) => MeasuringUnit>>;
+  getIsIngredientInDB: ReturnType<typeof vi.fn<(id: string) => Product | undefined>>;
+  getIsIngredientIncludedInAmountCalculation: ReturnType<
+    typeof vi.fn<(ingredient: Ingredient, isDrinkOrSoup: boolean) => boolean>
+  >;
+  getCoeficient: ReturnType<
+    typeof vi.fn<(
+      ingredients: Ingredient[],
+      portionsToServe: number,
+      portionSize: number,
+      isDrinkOrSoup: boolean,
+    ) => number>
+  >;
+  getAmountChangeCoef: ReturnType<typeof vi.fn<(id: string) => number>>;
+  transformToGr: ReturnType<
+    typeof vi.fn<(id: string, amount: number, unit: MeasuringUnit) => number>
+  >;
+  countRecipyCalorificValue: ReturnType<typeof vi.fn<(ingredients: Ingredient[]) => number>>;
+  countRecipyTotalCalories: ReturnType<typeof vi.fn<(ingredients: Ingredient[]) => number>>;
+  getIngredientType: ReturnType<typeof vi.fn<(id: string) => ProductType>>;
+}
+
+export function createDataMappingServiceMock(
+  overrides: Partial<DataMappingServiceMock> = {},
+): DataMappingServiceMock {
   return withOverrides({
-    getIngredientText: vi.fn(() => 'Ingredient'),
-    getProductNameById: vi.fn(() => 'Product'),
-    getProductIdByName: vi.fn(() => 'product-1'),
-    getProductById: vi.fn(() => createProductFixture()),
-    getDefaultMU: vi.fn(() => MeasuringUnit.gr),
-    getIsIngredientInDB: vi.fn(() => createProductFixture()),
-    getIsIngredientIncludedInAmountCalculation: vi.fn(() => true),
-    getCoeficient: vi.fn(() => 1),
-    getAmountChangeCoef: vi.fn(() => 1),
-    transformToGr: vi.fn((_id: string, amount: number) => amount),
-    countRecipyCalorificValue: vi.fn(() => 0),
-    countRecipyTotalCalories: vi.fn(() => 0),
-    getIngredientType: vi.fn(() => ProductType.hardItem),
+    getIngredientText: vi.fn((_ingredient: Ingredient) => 'Ingredient'),
+    getProductNameById: vi.fn((_id: string) => 'Product'),
+    getProductIdByName: vi.fn((_name: string) => 'product-1'),
+    getProductById: vi.fn((_id: string) => createProductFixture()),
+    getDefaultMU: vi.fn((_id: string) => MeasuringUnit.gr),
+    getIsIngredientInDB: vi.fn((_id: string) => createProductFixture()),
+    getIsIngredientIncludedInAmountCalculation: vi.fn(
+      (_ingredient: Ingredient, _isDrinkOrSoup: boolean) => true,
+    ),
+    getCoeficient: vi.fn(
+      (_ingredients: Ingredient[], _portionsToServe: number, _portionSize: number, _isDrinkOrSoup: boolean) => 1,
+    ),
+    getAmountChangeCoef: vi.fn((_id: string) => 1),
+    transformToGr: vi.fn((_id: string, amount: number, _unit: MeasuringUnit) => amount),
+    countRecipyCalorificValue: vi.fn((_ingredients: Ingredient[]) => 0),
+    countRecipyTotalCalories: vi.fn((_ingredients: Ingredient[]) => 0),
+    getIngredientType: vi.fn((_id: string) => ProductType.hardItem),
   }, overrides);
 }
 
@@ -471,9 +544,7 @@ export function createDialogsServiceMock(
   let confirmationError = options.error;
   let confirmed = options.confirmed ?? true;
   const openConfirmationDialog = vi.fn(async () => {
-    if (confirmationError !== undefined) {
-      throw confirmationError;
-    }
+    if (confirmationError !== undefined) throw confirmationError;
     return { role: confirmed ? 'confirm' : 'cancel', data: undefined };
   });
 
@@ -542,20 +613,14 @@ export interface AuthApiServiceMock {
   getUser: ReturnType<typeof vi.fn<(id: string) => Observable<User>>>;
 }
 
-export function createAuthApiServiceMock(
-  overrides: Partial<AuthApiServiceMock> = {},
-): AuthApiServiceMock {
+export function createAuthApiServiceMock(overrides: Partial<AuthApiServiceMock> = {}): AuthApiServiceMock {
   const addUser$ = new Subject<{ name: string }>();
   const updateUser$ = new Subject<User>();
   const allUsers$ = new Subject<UserMappingItem[]>();
   const addNewUser$ = new Subject<UserMappingItem[]>();
   const user$ = new Subject<User>();
   return withOverrides({
-    addUser$: addUser$,
-    updateUser$: updateUser$,
-    allUsers$: allUsers$,
-    addNewUser$: addNewUser$,
-    user$: user$,
+    addUser$, updateUser$, allUsers$, addNewUser$, user$,
     addUser: vi.fn<(user: Partial<User>) => Observable<{ name: string }>>(() => addUser$.asObservable()),
     updateUser: vi.fn<(id: string, update: Partial<User>) => Observable<User>>(() => updateUser$.asObservable()),
     getAllUsers: vi.fn((): Observable<UserMappingItem[]> => allUsers$.asObservable()),
@@ -640,7 +705,6 @@ export function createModalControllerMock<T = unknown>(
   if (options.role !== undefined || options.data !== undefined) {
     overlay.setDismissResult(options.role ?? 'confirm', options.data);
   }
-
   return {
     create: vi.fn(async (_options?: unknown) => overlay),
     dismiss: vi.fn<(data?: T | null, role?: string) => Promise<boolean>>(async (data, role) => {
@@ -651,15 +715,11 @@ export function createModalControllerMock<T = unknown>(
   };
 }
 
-export function createActionSheetControllerMock<T = unknown>(
-  overlay: OverlayMock<T> = createOverlayMock<T>(),
-) {
+export function createActionSheetControllerMock<T = unknown>(overlay: OverlayMock<T> = createOverlayMock<T>()) {
   return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
 }
 
-export function createToastControllerMock<T = unknown>(
-  overlay: OverlayMock<T> = createOverlayMock<T>(),
-) {
+export function createToastControllerMock<T = unknown>(overlay: OverlayMock<T> = createOverlayMock<T>()) {
   return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
 }
 
@@ -678,10 +738,158 @@ export function createGestureControllerMock() {
       return gesture;
     }),
     gesture,
-    get config(): GestureConfig | undefined {
-      return config;
-    },
+    get config(): GestureConfig | undefined { return config; },
   };
+}
+
+export function createSortingOptionsFixture(): RecipySorting[] {
+  return [
+    RecipySorting.Default,
+    RecipySorting.ByLastPrepared,
+    RecipySorting.ByTotalPreparationTime,
+    RecipySorting.ByActivePreparationTime,
+  ];
+}
+
+export function createDuplicateDishTagsFixture(
+  tag: DishType = DishType['соуси'],
+): DishType[] {
+  return [tag, tag];
+}
+
+export function createDuplicateIngredientIdsFixture(id = 'product-1'): string[] {
+  return [id, id];
+}
+
+export function createDuplicateCollectionNamesFixture(name = 'Saved'): string[] {
+  return [name, name];
+}
+
+export function createProductFixture(overrides: Partial<Product> = {}): Product {
+  return {
+    id: 'product-1',
+    name: 'Test product',
+    density: 1,
+    calories: 100,
+    defaultUnit: MeasuringUnit.gr,
+    type: ProductType.hardItem,
+    sizeChangeCoef: 1,
+    ...overrides,
+  };
+}
+
+export function createSuggestionFixture(value = 'Suggested item'): string { return value; }
+export function createDateSelectionFixture(...values: string[]): string[] { return [...values]; }
+export function createIngredientFixture(overrides: Partial<Ingredient> = {}): Ingredient {
+  return { product: 'product-1', amount: 100, defaultUnit: MeasuringUnit.gr, ...overrides };
+}
+export function createRecipeFixture(overrides: Partial<Recipy> = {}): Recipy {
+  return {
+    id: 'recipe-1', name: 'Test recipe', ingrediends: [createIngredientFixture()],
+    complexity: Complexity.simple, steps: [{ description: 'Prepare', timeActive: 10, timePassive: 0 }],
+    type: [], author: 'Test author', createdOn: 0, isSplitIntoGroups: false, isBaseRecipy: true,
+    ...overrides,
+  };
+}
+export function createNewRecipeFixture(overrides: Partial<NewRecipy> = {}): NewRecipy {
+  return {
+    name: 'New test recipe', ingrediends: [createIngredientFixture()], complexity: Complexity.simple,
+    steps: [{ description: 'Prepare', timeActive: 10, timePassive: 0 }], type: [], author: 'Test author',
+    createdOn: 0, isSplitIntoGroups: false, isBaseRecipy: true, ...overrides,
+  };
+}
+export function createCalendarItemFixture(overrides: Partial<RecipyForCalendar_Reworked> = {}): RecipyForCalendar_Reworked {
+  return {
+    ...createRecipeFixture(), portions: 1, amountPerPortion: 250,
+    endTime: new Date('2026-01-01T12:00:00.000Z'), entryId: 'calendar-1', ...overrides,
+  };
+}
+export function createCalendarDatabaseItemFixture(overrides: Partial<CalendarRecipyInDatabase_Reworked> = {}): CalendarRecipyInDatabase_Reworked {
+  return {
+    recipyId: 'recipe-1', portions: 1, amountPerPortion: 250,
+    endTime: new Date('2026-01-01T12:00:00.000Z'), entryId: 'calendar-1', ...overrides,
+  };
+}
+export function makeFilters(overrides: Partial<Filters> = {}): Filters {
+  return {
+    ingredientsToExclude: [], ingredientsToInclude: [], maxPrepTime: 0, tagsToShow: [], tagsToExclude: [],
+    collectionsToInclude: [], search: '', sorting: RecipySorting.Default,
+    sortingDirection: RecipySortingDirection.SmallToBig, ...overrides,
+  };
+}
+export function makeCalendarRecipy(overrides: Partial<CalendarRecipyInDatabase_Reworked> = {}): CalendarRecipyInDatabase_Reworked {
+  return createCalendarDatabaseItemFixture(overrides);
+}
+export function createProduct(overrides: Partial<Product> = {}): Product { return createProductFixture(overrides); }
+export function createIngredient(overrides: Partial<Ingredient> = {}): Ingredient { return createIngredientFixture(overrides); }
+export function createRecipy(overrides: Partial<Recipy> = {}): Recipy { return createRecipeFixture(overrides); }
+export function createCommentFixture(overrides: Partial<Comment> = {}): Comment {
+  return {
+    id: 'comment-1', text: 'Test comment', author: 'Test author',
+    addedOn: new Date('2026-01-01T12:00:00.000Z'), recipyId: 'recipe-1', ...overrides,
+  };
+}
+export function createShoppingListFixture(overrides: Partial<ShoppingList> = {}): ShoppingList {
+  return { name: 'Weekly groceries', isExpanded: true, items: [], ...overrides };
+}
+export function createUserFixture(overrides: Partial<User> = {}): User {
+  return { id: 'user-1', email: 'test@example.com', uid: 'firebase-user-1', role: Role.User, ...overrides };
+}
+export function createActivatedUserFixture(role: Role = Role.User, overrides: Partial<User> = {}): User {
+  return createUserFixture({ role, ...overrides });
+}
+export type FileFixtureKind = 'empty' | 'image' | 'non-image' | 'oversized';
+export function makeFile(
+  kind: FileFixtureKind = 'image',
+  overrides: { name?: string; type?: string; size?: number } = {},
+): File {
+  const defaults: Record<FileFixtureKind, { name: string; type: string; size: number }> = {
+    empty: { name: 'empty.png', type: 'image/png', size: 0 },
+    image: { name: 'recipe.png', type: 'image/png', size: 16 },
+    'non-image': { name: 'recipe.txt', type: 'text/plain', size: 16 },
+    oversized: { name: 'large-recipe.png', type: 'image/png', size: (10 * 1024 * 1024) + 1 },
+  };
+  const fixture = { ...defaults[kind], ...overrides };
+  return new File([new Uint8Array(fixture.size)], fixture.name, { type: fixture.type });
+}
+export function createUserMappingFixture(overrides: Partial<UserMappingItem> = {}): UserMappingItem {
+  return { cooksterId: 'user-1', firebaseId: 'firebase-user-1', email: 'test@example.com', ...overrides };
+}
+export const makeProduct = createProductFixture;
+export const makeIngredient = createIngredientFixture;
+export const makeRecipy = createRecipeFixture;
+export const createProductMock = createProductFixture;
+export const createIngredientMock = createIngredientFixture;
+export const createRecipeMock = createRecipeFixture;
+export const createCalendarItemMock = createCalendarItemFixture;
+export const createCalendarDatabaseItemMock = createCalendarDatabaseItemFixture;
+export const createCommentMock = createCommentFixture;
+export const createShoppingListMock = createShoppingListFixture;
+export const createUserMock = createUserFixture;
+export type RouterMock = ReturnType<typeof createRouterMock>;
+export type ActivatedRouteMock = ReturnType<typeof createActivatedRouteMock>;
+export type HttpClientMock = ReturnType<typeof createHttpClientMock>;
+export type RouterProvider = Pick<Router, 'navigate'>;
+export type HttpProvider = Pick<HttpClient, 'get' | 'post' | 'put' | 'patch' | 'delete'>;
+export type ActivatedRouteProvider = Pick<ActivatedRoute, 'snapshot' | 'params' | 'queryParams'>;
+export type RouterStateSnapshotMock = Partial<RouterStateSnapshot>;
+
+export function createShoppingListTimestampFixture(overrides: Partial<ShoppingListTimestamp> = {}): ShoppingListTimestamp {
+  return { name: 'Weekly groceries', lastUsed: 'Thu, 01 Jan 2026 12:00:00 GMT', ...overrides };
+}
+export async function createRoutedComponent<T>(
+  component: Type<T>,
+  childComponentStubs: Type<unknown>[] = [],
+): Promise<ComponentFixture<T>> {
+  await TestBed.configureTestingModule({
+    declarations: [component, ...childComponentStubs],
+    imports: [RouterModule],
+    providers: [provideRouter([])],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  }).compileComponents();
+  const fixture = TestBed.createComponent(component);
+  fixture.detectChanges();
+  return fixture;
 }
 
 export interface DomControllerMockOptions {
@@ -693,32 +901,18 @@ export function createDomControllerMock(options: DomControllerMockOptions = {}) 
   const writeQueue: Array<() => void> = [];
   const readQueue: Array<() => void> = [];
   const read = vi.fn((callback: () => void) => {
-    if (options.queuedReads) {
-      readQueue.push(callback);
-    } else {
-      callback();
-    }
+    if (options.queuedReads) readQueue.push(callback);
+    else callback();
   });
   const write = vi.fn((callback: () => void) => {
-    if (options.queuedWrites) {
-      writeQueue.push(callback);
-    } else {
-      callback();
-    }
+    if (options.queuedWrites) writeQueue.push(callback);
+    else callback();
   });
   return {
     read,
     write,
-    flushReads: () => {
-      while (readQueue.length > 0) {
-        readQueue.shift()?.();
-      }
-    },
-    flushWrites: () => {
-      while (writeQueue.length > 0) {
-        writeQueue.shift()?.();
-      }
-    },
+    flushReads: () => { while (readQueue.length > 0) readQueue.shift()?.(); },
+    flushWrites: () => { while (writeQueue.length > 0) writeQueue.shift()?.(); },
     pendingReads: () => readQueue.length,
     pendingWrites: () => writeQueue.length,
   };
@@ -735,10 +929,10 @@ export function createRouterMock(overrides: Record<string, unknown> = {}) {
     createUrlTree: vi.fn(() => ({})),
     serializeUrl: vi.fn(() => '/'),
     isActive: vi.fn(() => false),
-    resetNavigation: vi.fn(() => {
+    resetNavigation: () => {
       navigate.mockClear();
       navigateByUrl.mockClear();
-    }),
+    },
   }, overrides);
 }
 
@@ -787,17 +981,13 @@ export function createHttpClientMock(overrides: Record<string, unknown> = {}) {
     patch: of(undefined),
     delete: of(undefined),
   };
-
   return withOverrides({
     get: vi.fn(() => responses.get),
     post: vi.fn(() => responses.post),
     put: vi.fn(() => responses.put),
     patch: vi.fn(() => responses.patch),
     delete: vi.fn(() => responses.delete),
-    setResponse: (
-      method: keyof typeof responses,
-      response: Observable<unknown>,
-    ): void => {
+    setResponse: (method: keyof typeof responses, response: Observable<unknown>): void => {
       responses[method] = response;
     },
   }, overrides);
@@ -831,10 +1021,7 @@ export function setViewport(width: number, height: number, dispatchResize = true
   if (dispatchResize) window.dispatchEvent(new Event('resize'));
 }
 
-const originalViewport = {
-  width: window.innerWidth,
-  height: window.innerHeight,
-};
+const originalViewport = { width: window.innerWidth, height: window.innerHeight };
 
 export function setViewportSize(width: number, height: number): void {
   setViewport(width, height, false);
@@ -844,9 +1031,7 @@ export function dispatchResize(): void {
   window.dispatchEvent(new Event('resize'));
 }
 
-afterEach(() => {
-  setViewportSize(originalViewport.width, originalViewport.height);
-});
+afterEach(() => setViewportSize(originalViewport.width, originalViewport.height));
 
 export const decimalCases = [
   { label: 'zero', value: 0 },
@@ -861,14 +1046,10 @@ export function freezeClockAt(value: Date | string): () => void {
   process.env['TZ'] = 'UTC';
   vi.useFakeTimers();
   vi.setSystemTime(new Date(value));
-
   return () => {
     vi.useRealTimers();
-    if (previousTimeZone === undefined) {
-      delete process.env['TZ'];
-    } else {
-      process.env['TZ'] = previousTimeZone;
-    }
+    if (previousTimeZone === undefined) delete process.env['TZ'];
+    else process.env['TZ'] = previousTimeZone;
   };
 }
 
@@ -876,277 +1057,18 @@ export interface AdminTableActionFixture {
   title: string;
   action: ReturnType<typeof vi.fn<() => void>>;
 }
-
 export type AdminTableRowFixture = Array<string | number | boolean | null | undefined | AdminTableActionFixture>;
-
-export interface AdminTableLegendFixture {
-  name: string;
-  active: boolean;
-}
-
+export interface AdminTableLegendFixture { name: string; active: boolean; }
 export interface DensityCalculatorFixture {
   selectedUnit: MeasuringUnit;
   quantityInSelectedUnit: number;
   quantityInGr: number;
   presetDensity: number;
 }
-
-export function createAdminTableRowFixture(...cells: AdminTableRowFixture): AdminTableRowFixture {
-  return cells;
+export function createAdminTableRowFixture(...cells: AdminTableRowFixture): AdminTableRowFixture { return cells; }
+export function createAdminTableLegendFixture(overrides: Partial<AdminTableLegendFixture> = {}): AdminTableLegendFixture {
+  return { name: 'Name', active: true, ...overrides };
 }
-
-export function createAdminTableLegendFixture(
-  overrides: Partial<AdminTableLegendFixture> = {},
-): AdminTableLegendFixture {
-  return {
-    name: 'Name',
-    active: true,
-    ...overrides,
-  };
-}
-
-export function createDensityCalculatorFixture(
-  overrides: Partial<DensityCalculatorFixture> = {},
-): DensityCalculatorFixture {
-  return {
-    selectedUnit: MeasuringUnit.tableSpoon,
-    quantityInSelectedUnit: 1,
-    quantityInGr: 1,
-    presetDensity: 0,
-    ...overrides,
-  };
-}
-
-export function createProductFixture(overrides: Partial<Product> = {}): Product {
-  return {
-    id: 'product-1',
-    name: 'Test product',
-    density: 1,
-    calories: 100,
-    defaultUnit: MeasuringUnit.gr,
-    type: ProductType.hardItem,
-    sizeChangeCoef: 1,
-    ...overrides,
-  };
-}
-
-export function createSuggestionFixture(value = 'Suggested item'): string {
-  return value;
-}
-
-export function createDateSelectionFixture(...values: string[]): string[] {
-  return [...values];
-}
-
-export function createIngredientFixture(overrides: Partial<Ingredient> = {}): Ingredient {
-  return {
-    product: 'product-1',
-    amount: 100,
-    defaultUnit: MeasuringUnit.gr,
-    ...overrides,
-  };
-}
-
-export function createRecipeFixture(overrides: Partial<Recipy> = {}): Recipy {
-  return {
-    id: 'recipe-1',
-    name: 'Test recipe',
-    ingrediends: [createIngredientFixture()],
-    complexity: Complexity.simple,
-    steps: [{ description: 'Prepare', timeActive: 10, timePassive: 0 }],
-    type: [],
-    author: 'Test author',
-    createdOn: 0,
-    isSplitIntoGroups: false,
-    isBaseRecipy: true,
-    ...overrides,
-  };
-}
-
-export function createNewRecipeFixture(overrides: Partial<NewRecipy> = {}): NewRecipy {
-  return {
-    name: 'New test recipe',
-    ingrediends: [createIngredientFixture()],
-    complexity: Complexity.simple,
-    steps: [{ description: 'Prepare', timeActive: 10, timePassive: 0 }],
-    type: [],
-    author: 'Test author',
-    createdOn: 0,
-    isSplitIntoGroups: false,
-    isBaseRecipy: true,
-    ...overrides,
-  };
-}
-
-export function createCalendarItemFixture(
-  overrides: Partial<RecipyForCalendar_Reworked> = {},
-): RecipyForCalendar_Reworked {
-  return {
-    ...createRecipeFixture(),
-    portions: 1,
-    amountPerPortion: 250,
-    endTime: new Date('2026-01-01T12:00:00.000Z'),
-    entryId: 'calendar-1',
-    ...overrides,
-  };
-}
-
-export function createCalendarDatabaseItemFixture(
-  overrides: Partial<CalendarRecipyInDatabase_Reworked> = {},
-): CalendarRecipyInDatabase_Reworked {
-  return {
-    recipyId: 'recipe-1',
-    portions: 1,
-    amountPerPortion: 250,
-    endTime: new Date('2026-01-01T12:00:00.000Z'),
-    entryId: 'calendar-1',
-    ...overrides,
-  };
-}
-
-export function makeFilters(overrides: Partial<Filters> = {}): Filters {
-  return {
-    ingredientsToExclude: [],
-    ingredientsToInclude: [],
-    maxPrepTime: 0,
-    tagsToShow: [],
-    tagsToExclude: [],
-    collectionsToInclude: [],
-    search: '',
-    sorting: RecipySorting.Default,
-    sortingDirection: RecipySortingDirection.SmallToBig,
-    ...overrides,
-  };
-}
-
-export function makeCalendarRecipy(
-  overrides: Partial<CalendarRecipyInDatabase_Reworked> = {},
-): CalendarRecipyInDatabase_Reworked {
-  return createCalendarDatabaseItemFixture(overrides);
-}
-
-export function createProduct(overrides: Partial<Product> = {}): Product {
-  return createProductFixture(overrides);
-}
-
-export function createIngredient(overrides: Partial<Ingredient> = {}): Ingredient {
-  return createIngredientFixture(overrides);
-}
-
-export function createRecipy(overrides: Partial<Recipy> = {}): Recipy {
-  return createRecipeFixture(overrides);
-}
-
-export function createCommentFixture(overrides: Partial<Comment> = {}): Comment {
-  return {
-    id: 'comment-1',
-    text: 'Test comment',
-    author: 'Test author',
-    addedOn: new Date('2026-01-01T12:00:00.000Z'),
-    recipyId: 'recipe-1',
-    ...overrides,
-  };
-}
-
-export function createShoppingListFixture(overrides: Partial<ShoppingList> = {}): ShoppingList {
-  return {
-    name: 'Weekly groceries',
-    isExpanded: true,
-    items: [],
-    ...overrides,
-  };
-}
-
-export function createUserFixture(overrides: Partial<User> = {}): User {
-  return {
-    id: 'user-1',
-    email: 'test@example.com',
-    uid: 'firebase-user-1',
-    role: Role.User,
-    ...overrides,
-  };
-}
-
-export function createActivatedUserFixture(
-  role: Role = Role.User,
-  overrides: Partial<User> = {},
-): User {
-  return createUserFixture({ role, ...overrides });
-}
-
-export type FileFixtureKind = 'empty' | 'image' | 'non-image' | 'oversized';
-
-export function makeFile(
-  kind: FileFixtureKind = 'image',
-  overrides: { name?: string; type?: string; size?: number } = {},
-): File {
-  const defaults: Record<FileFixtureKind, { name: string; type: string; size: number }> = {
-    empty: { name: 'empty.png', type: 'image/png', size: 0 },
-    image: { name: 'recipe.png', type: 'image/png', size: 16 },
-    'non-image': { name: 'recipe.txt', type: 'text/plain', size: 16 },
-    oversized: { name: 'large-recipe.png', type: 'image/png', size: (10 * 1024 * 1024) + 1 },
-  };
-  const fixture = { ...defaults[kind], ...overrides };
-  return new File([new Uint8Array(fixture.size)], fixture.name, { type: fixture.type });
-}
-
-export function createUserMappingFixture(
-  overrides: Partial<UserMappingItem> = {},
-): UserMappingItem {
-  return {
-    cooksterId: 'user-1',
-    firebaseId: 'firebase-user-1',
-    email: 'test@example.com',
-    ...overrides,
-  };
-}
-
-// Short aliases retained for existing test consumers.
-export const makeProduct = createProductFixture;
-export const makeIngredient = createIngredientFixture;
-export const makeRecipy = createRecipeFixture;
-
-// These aliases keep the fixtures discoverable under both "fixture" and "mock" naming.
-export const createProductMock = createProductFixture;
-export const createIngredientMock = createIngredientFixture;
-export const createRecipeMock = createRecipeFixture;
-export const createCalendarItemMock = createCalendarItemFixture;
-export const createCalendarDatabaseItemMock = createCalendarDatabaseItemFixture;
-export const createCommentMock = createCommentFixture;
-export const createShoppingListMock = createShoppingListFixture;
-export const createUserMock = createUserFixture;
-
-// Type-only references make consumers' provider declarations explicit without importing concrete classes.
-export type RouterMock = ReturnType<typeof createRouterMock>;
-export type ActivatedRouteMock = ReturnType<typeof createActivatedRouteMock>;
-export type HttpClientMock = ReturnType<typeof createHttpClientMock>;
-export type RouterProvider = Pick<Router, 'navigate'>;
-export type HttpProvider = Pick<HttpClient, 'get' | 'post' | 'put' | 'patch' | 'delete'>;
-export type ActivatedRouteProvider = Pick<ActivatedRoute, 'snapshot' | 'params' | 'queryParams'>;
-export type RouterStateSnapshotMock = Partial<RouterStateSnapshot>;
-
-export function createShoppingListTimestampFixture(
-  overrides: Partial<ShoppingListTimestamp> = {},
-): ShoppingListTimestamp {
-  return {
-    name: 'Weekly groceries',
-    lastUsed: 'Thu, 01 Jan 2026 12:00:00 GMT',
-    ...overrides,
-  };
-}
-
-export async function createRoutedComponent<T>(
-  component: Type<T>,
-  childComponentStubs: Type<unknown>[] = [],
-): Promise<ComponentFixture<T>> {
-  await TestBed.configureTestingModule({
-    declarations: [component, ...childComponentStubs],
-    imports: [RouterModule],
-    providers: [provideRouter([])],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  }).compileComponents();
-
-  const fixture = TestBed.createComponent(component);
-  fixture.detectChanges();
-  return fixture;
+export function createDensityCalculatorFixture(overrides: Partial<DensityCalculatorFixture> = {}): DensityCalculatorFixture {
+  return { selectedUnit: MeasuringUnit.tableSpoon, quantityInSelectedUnit: 1, quantityInGr: 1, presetDensity: 0, ...overrides };
 }

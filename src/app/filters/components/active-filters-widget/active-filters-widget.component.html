@@ -2,13 +2,15 @@
   <div class="title" *ngIf="isShowWidget">
     <div class="search-bar"
       *ngIf="$currentFilters().search.length || $currentFilters().sorting !== DEFAULT_SORTING || $currentFilters().sortingDirection !== DEFAULT_SORTING_DIRECTION">
-      <ion-chip (click)="removeSearch()" *ngIf="$currentFilters().search.length">
+      <ion-chip (click)="removeSearch()" *ngIf="$currentFilters().search.length"
+        [attr.aria-label]="'Прибрати пошук: ' + $currentFilters().search">
         <ion-icon name="search-outline" color="secondary"></ion-icon>
         <ion-label>{{$currentFilters().search}}</ion-label>
         <ion-icon name="close" color="secondary"></ion-icon>
       </ion-chip>
       <ion-chip (click)="clearSorting()"
-        *ngIf="$currentFilters().sorting !== DEFAULT_SORTING || $currentFilters().sortingDirection !== DEFAULT_SORTING_DIRECTION">
+        *ngIf="$currentFilters().sorting !== DEFAULT_SORTING || $currentFilters().sortingDirection !== DEFAULT_SORTING_DIRECTION"
+        [attr.aria-label]="'Прибрати сортування: ' + getOptionLabel($currentFilters().sorting)">
         <ion-icon *ngIf="$currentFilters().sortingDirection === RecipySortingDirection.SmallToBig" name="arrow-up-outline"
           color="secondary"></ion-icon>
         <ion-icon *ngIf="$currentFilters().sortingDirection === RecipySortingDirection.BigToSmall"
@@ -18,32 +20,37 @@
       </ion-chip>
     </div>
     <div class="ingreds-to-include" *ngIf="$currentFilters().ingredientsToInclude.length">
-      <ion-chip *ngFor="let tag of $currentFilters().ingredientsToInclude" (click)="removeIngrToInclude(tag)">
+      <ion-chip *ngFor="let tag of $currentFilters().ingredientsToInclude" (click)="removeIngrToInclude(tag)"
+        [attr.aria-label]="'Прибрати інгредієнт: ' + getIngredientText(tag)">
         <ion-label>{{ getIngredientText(tag) }}</ion-label>
         <ion-icon name="close" color="secondary"></ion-icon>
       </ion-chip>
     </div>
 
     <div class="ingreds-to-exclude" *ngIf="$currentFilters().ingredientsToExclude.length">
-      <ion-chip *ngFor="let tag of $currentFilters().ingredientsToExclude" (click)="removeIngrToExclude(tag)">
+      <ion-chip *ngFor="let tag of $currentFilters().ingredientsToExclude" (click)="removeIngrToExclude(tag)"
+        [attr.aria-label]="'Прибрати виключений інгредієнт: ' + getIngredientText(tag)">
         <ion-label>{{ getIngredientText(tag) }}</ion-label>
         <ion-icon name="close" color="secondary"></ion-icon>
       </ion-chip>
     </div>
     <div class="tags-to-show" *ngIf="$currentFilters().tagsToShow.length">
-      <ion-chip *ngFor="let tag of $currentFilters().tagsToShow" (click)="removeTagToShow(tag)">
+      <ion-chip *ngFor="let tag of $currentFilters().tagsToShow" (click)="removeTagToShow(tag)"
+        [attr.aria-label]="'Прибрати тег: ' + getTagsText(tag)">
         <ion-label>{{ getTagsText(tag) }}</ion-label>
         <ion-icon name="close" color="secondary"></ion-icon>
       </ion-chip>
     </div>
     <div class="tags-to-hide" *ngIf="$currentFilters().tagsToExclude.length">
-      <ion-chip *ngFor="let tag of $currentFilters().tagsToExclude" (click)="removeTagToExclude(tag)">
+      <ion-chip *ngFor="let tag of $currentFilters().tagsToExclude" (click)="removeTagToExclude(tag)"
+        [attr.aria-label]="'Прибрати виключений тег: ' + getTagsText(tag)">
         <ion-label>{{ getTagsText(tag) }}</ion-label>
         <ion-icon name="close" color="secondary"></ion-icon>
       </ion-chip>
     </div>
     <div class="collection-to-show" *ngIf="$currentFilters().collectionsToInclude.length">
-      <ion-chip *ngFor="let tag of $currentFilters().collectionsToInclude" (click)="removeCollection(tag)">
+      <ion-chip *ngFor="let tag of $currentFilters().collectionsToInclude" (click)="removeCollection(tag)"
+        [attr.aria-label]="'Прибрати колекцію: ' + tag">
         <ion-label>{{ tag }}</ion-label>
         <ion-icon name="close" color="secondary"></ion-icon>
       </ion-chip>

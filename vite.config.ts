@@ -79,6 +79,10 @@ export default defineConfig({
       'src/app/shared/directives/swipe-left.directive.spec.ts',
       'src/app/shared/directives/swipe-left-no-confirmation.directive.spec.ts',
       'src/app/filters/components/search-recipies-filter/search-recipies-filter.component.spec.ts',
+      'src/app/filters/components/collection-selector/collection-selector.component.spec.ts',
+      'src/app/filters/components/dish-type-selector/dish-type-selector.component.spec.ts',
+      'src/app/filters/components/sorting-filter/sorting-filter.component.spec.ts',
+      'src/app/filters/components/active-filters-widget/active-filters-widget.component.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',

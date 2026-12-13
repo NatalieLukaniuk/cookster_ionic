@@ -28,8 +28,8 @@ Protect the controls for choosing collections, dish tags, sorting, and removing 
 - Active filters: remove each filter category, clear search/sorting, readable tags/product names, unknown IDs, and one service call per action.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/filters/components/collection-selector/collection-selector.component.ts`.
-- [ ] Add and pass tests for `src/app/filters/components/dish-type-selector/dish-type-selector.component.ts`.
-- [ ] Add and pass tests for `src/app/filters/components/sorting-filter/sorting-filter.component.ts`.
-- [ ] Add and pass tests for `src/app/filters/components/active-filters-widget/active-filters-widget.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/filters/components/collection-selector/collection-selector.component.ts`.
+- [x] Add and pass tests for `src/app/filters/components/dish-type-selector/dish-type-selector.component.ts`.
+- [x] Add and pass tests for `src/app/filters/components/sorting-filter/sorting-filter.component.ts`.
+- [x] Add and pass tests for `src/app/filters/components/active-filters-widget/active-filters-widget.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
