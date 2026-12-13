@@ -6,6 +6,11 @@ import {
   Output,
 } from '@angular/core';
 
+interface InputDialogDismissEvent {
+  role?: string;
+  data?: unknown;
+}
+
 @Component({
   selector: 'app-input-dialog',
   templateUrl: './input-dialog.component.html',
@@ -13,27 +18,41 @@ import {
 })
 export class InputDialogComponent implements OnInit {
   @Input() id!: string;
-  @Input() buttonText: string = 'open'
+  @Input() buttonText = 'open';
   @Input() inputFieldLabel!: string;
-  @Input() inputType: string = 'string';
+  @Input() inputType = 'string';
 
   @Output() resultReceived = new EventEmitter<string>();
 
   result = '';
-
   presentingElement: Element | undefined | null;
+  private dismissalHandled = false;
 
-  constructor() {}
-
-  ngOnInit() {
+  ngOnInit(): void {
     this.presentingElement = document.querySelector('.ion-page');
   }
 
-  onDismissed() {
+  onPresented(): void {
+    this.dismissalHandled = false;
+  }
+
+  onDismissed(event?: CustomEvent<InputDialogDismissEvent>): void {
+    if (this.dismissalHandled) {
+      return;
+    }
+
+    this.dismissalHandled = true;
+    if (event?.detail?.role === 'cancel') {
+      return;
+    }
+
+    if (typeof event?.detail?.data === 'string') {
+      this.result = event.detail.data;
+    }
     this.resultReceived.emit(this.result);
   }
 
-  clearInput(){
-    this.result = ''
+  clearInput(): void {
+    this.result = '';
   }
 }

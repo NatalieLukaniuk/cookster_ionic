@@ -1,16 +1,21 @@
 <ion-button [id]="'open-input-dialog-' + id" expand="block">{{ buttonText }}</ion-button>
 <ion-modal
-[initialBreakpoint]="0.5" [breakpoints]="[0, 0.25, 0.5, 0.75]"
+  [initialBreakpoint]="0.5"
+  [breakpoints]="[0, 0.25, 0.5, 0.75]"
   #modal
   [trigger]="'open-input-dialog-' + id"
-  [presentingElement]="presentingElement" 
-  (didDismiss)="onDismissed()"
+  [presentingElement]="presentingElement"
+  (didPresent)="onPresented()"
+  (didDismiss)="onDismissed($event)"
 >
   <ng-template>
     <ion-header>
       <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-button (click)="modal.dismiss(null, 'cancel')">Закрити</ion-button>
+        </ion-buttons>
         <ion-buttons slot="end">
-          <ion-button (click)="modal.dismiss()">Закрити</ion-button>
+          <ion-button (click)="modal.dismiss(result, 'confirm')">Підтвердити</ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>

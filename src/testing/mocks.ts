@@ -34,6 +34,12 @@ export interface OverlayEventMock<T = unknown> {
   data: T | undefined;
 }
 
+export interface ModalControllerMock<T = unknown> {
+  create: ReturnType<typeof vi.fn<(options?: unknown) => Promise<OverlayMock<T>>>>;
+  dismiss: ReturnType<typeof vi.fn<(data?: T | null, role?: string) => Promise<boolean>>>;
+  overlay: OverlayMock<T>;
+}
+
 export interface OverlayMock<T = unknown> {
   present: ReturnType<typeof vi.fn>;
   dismiss: ReturnType<typeof vi.fn>;
@@ -577,8 +583,18 @@ export function createCommentsApiServiceMock(overrides: Partial<CommentsApiServi
 
 export function createModalControllerMock<T = unknown>(
   overlay: OverlayMock<T> = createOverlayMock<T>(),
-) {
-  return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
+  options: { dismissal?: boolean } = {},
+): ModalControllerMock<T> {
+  let dismissal = options.dismissal ?? true;
+
+  return {
+    create: vi.fn(async (_options?: unknown) => overlay),
+    dismiss: vi.fn<(data?: T | null, role?: string) => Promise<boolean>>(async (data, role) => {
+      overlay.setDismissResult(role ?? 'confirm', data ?? undefined);
+      return dismissal;
+    }),
+    overlay,
+  };
 }
 
 export function createActionSheetControllerMock<T = unknown>(

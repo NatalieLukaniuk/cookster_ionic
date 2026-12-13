@@ -1,24 +1,31 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 
 @Component({
   selector: 'app-controller-list-select-dialog',
   templateUrl: './controller-list-select-dialog.component.html',
-  styleUrls: ['./controller-list-select-dialog.component.scss']
+  styleUrls: ['./controller-list-select-dialog.component.scss'],
 })
 export class ControllerListSelectDialogComponent {
   list: string[] = [];
-  selected: string = '';
-
+  selected = '';
   presentingElement: Element | undefined | null;
 
-  constructor(private modalCtrl: ModalController) {}
+  constructor(private readonly modalCtrl: ModalController) {}
 
-  cancel() {
+  get isConfirmDisabled(): boolean {
+    return !this.list.includes(this.selected);
+  }
+
+  cancel(): Promise<boolean> {
     return this.modalCtrl.dismiss(null, 'cancel');
   }
 
-  confirm() {
+  confirm(): Promise<boolean> {
+    if (this.isConfirmDisabled) {
+      return Promise.resolve(false);
+    }
+
     return this.modalCtrl.dismiss(this.selected, 'confirm');
   }
 }

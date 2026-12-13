@@ -29,8 +29,8 @@ Protect simple embedded Ionic modals and recipe-step entry before testing larger
 - `AddStepComponent`: add once, trimmed/current step behavior, required/empty step rejection, clear/reset, and output immutability.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/shared/components/dialogs/input-dialog/input-dialog.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/dialogs/controller-input-dialog/controller-input-dialog.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/dialogs/controller-list-select-dialog/controller-list-select-dialog.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/recipy-constructor/add-step/add-step.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/shared/components/dialogs/input-dialog/input-dialog.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/dialogs/controller-input-dialog/controller-input-dialog.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/dialogs/controller-list-select-dialog/controller-list-select-dialog.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/recipy-constructor/add-step/add-step.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

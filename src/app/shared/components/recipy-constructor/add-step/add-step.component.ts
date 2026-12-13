@@ -1,5 +1,5 @@
+import { Component, EventEmitter, Output } from '@angular/core';
 import { PreparationStep } from '../../../../models/recipies.models';
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 
 @Component({
   selector: 'app-add-step',
@@ -8,31 +8,46 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 })
 export class AddStepComponent {
   @Output() addNewStep = new EventEmitter<PreparationStep>();
+
   description = '';
   activeTime = '';
   passivetime = '';
 
-  addStep() {
-    let step: PreparationStep = {
-      description: this.description,
-      timeActive: +this.activeTime,
-      timePassive: +this.passivetime,
+  addStep(): void {
+    if (this.isAddDisabled) {
+      return;
+    }
+
+    const step: PreparationStep = {
+      description: this.description.trim(),
+      timeActive: Number(this.activeTime),
+      timePassive: Number(this.passivetime),
     };
+
     this.addNewStep.emit(step);
     this.clear();
   }
 
-  get isAddDisabled() {
+  get isAddDisabled(): boolean {
     return (
-      !this.description.length ||
-      !this.activeTime.length ||
-      !this.passivetime.length
+      !this.description.trim().length ||
+      !this.isValidTime(this.activeTime) ||
+      !this.isValidTime(this.passivetime)
     );
   }
 
-  clear() {
+  clear(): void {
     this.description = '';
     this.activeTime = '';
     this.passivetime = '';
+  }
+
+  private isValidTime(value: string): boolean {
+    if (!value.trim().length) {
+      return false;
+    }
+
+    const minutes = Number(value);
+    return Number.isFinite(minutes) && minutes >= 0;
   }
 }

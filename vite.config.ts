@@ -51,6 +51,11 @@ export default defineConfig({
       'src/app/shared/components/image/image.component.spec.ts',
       'src/app/shared/components/loading-overlay/loading-overlay.component.spec.ts',
       'src/app/pages/calendar/components/calendar-timeline-recipy/calendar-timeline-recipy.component.spec.ts',
+      'src/app/shared/components/dialogs/input-dialog/input-dialog.component.spec.ts',
+      'src/app/shared/components/dialogs/controller-input-dialog/controller-input-dialog.component.spec.ts',
+      'src/app/shared/components/dialogs/controller-list-select-dialog/controller-list-select-dialog.component.spec.ts',
+      'src/app/shared/components/recipy-constructor/add-step/add-step.component.spec.ts',
+      // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',
     clearMocks: true,
