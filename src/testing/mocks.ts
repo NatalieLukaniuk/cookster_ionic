@@ -816,6 +816,28 @@ export function createCalendarDatabaseItemFixture(overrides: Partial<CalendarRec
     endTime: new Date('2026-01-01T12:00:00.000Z'), entryId: 'calendar-1', ...overrides,
   };
 }
+export function createCalendarDateFixture(value: Date | string = new Date(2026, 2, 1, 12)): Date {
+  return new Date(value);
+}
+export function createMealTimeFixture(hour = 9, minute = 5): string {
+  return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+}
+export function createAdvancePreparationRecipeFixture(overrides: Partial<Recipy> = {}): Recipy {
+  return createRecipeFixture({
+    type: [DishType['потребує попередньої підготовки']],
+    steps: [{ description: 'Soak overnight', timeActive: 15, timePassive: 720 }],
+    ...overrides,
+  });
+}
+export function createOverflowingRecipeFixture(
+  overrides: Partial<CalendarRecipyInDatabase_Reworked> = {},
+): CalendarRecipyInDatabase_Reworked {
+  return createCalendarDatabaseItemFixture({
+    recipyId: 'recipe-1',
+    endTime: new Date(2026, 2, 2, 0, 30),
+    ...overrides,
+  });
+}
 export function makeFilters(overrides: Partial<Filters> = {}): Filters {
   return {
     ingredientsToExclude: [], ingredientsToInclude: [], maxPrepTime: 0, tagsToShow: [], tagsToExclude: [],

@@ -87,6 +87,10 @@ export default defineConfig({
       'src/app/comments/comments-block/comments-block.component.spec.ts',
       'src/app/pages/calendar/components/add-recipy-to-calendar-modal/recipy-in-calendar-select-portions-and-amount/recipy-in-calendar-select-portions-and-amount.component.spec.ts',
       'src/app/pages/calendar/components/calendar-day-selector/calendar-day-selector.component.spec.ts',
+      'src/app/pages/calendar/components/add-comment-to-calendar-modal/add-comment-to-calendar-modal.component.spec.ts',
+      'src/app/pages/calendar/components/add-recipy-to-calendar-modal/recipy-in-calendar-select-date/recipy-in-calendar-select-date.component.spec.ts',
+      'src/app/pages/calendar/components/add-recipy-to-calendar-modal/recipy-in-calendar-short-view/recipy-in-calendar-short-view.component.spec.ts',
+      'src/app/pages/calendar/components/calendar-smart-wrapper/calendar.component.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',

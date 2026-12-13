@@ -29,8 +29,8 @@ Protect adding a calendar comment, selecting date/time, showing a compact recipe
 - Smart calendar wrapper: derives overflowing recipes, respects user/recipe empty state, and does not mutate sorted calendar inputs.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `add-comment-to-calendar-modal.component.ts`.
-- [ ] Add and pass tests for `recipy-in-calendar-select-date.component.ts`.
-- [ ] Add and pass tests for `recipy-in-calendar-short-view.component.ts`.
-- [ ] Add and pass tests for `calendar-smart-wrapper/calendar.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `add-comment-to-calendar-modal.component.ts`.
+- [x] Add and pass tests for `recipy-in-calendar-select-date.component.ts`.
+- [x] Add and pass tests for `recipy-in-calendar-short-view.component.ts`.
+- [x] Add and pass tests for `calendar-smart-wrapper/calendar.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
