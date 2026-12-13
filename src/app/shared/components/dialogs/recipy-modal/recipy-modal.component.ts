@@ -23,7 +23,10 @@ export class RecipyModalComponent {
   $recipy = computed(() => {
     const foundOpenedRecipy = this.recipiesService.getRecipies().find((recipy) => recipy.id === this.data.recipyId);
     if(foundOpenedRecipy && foundOpenedRecipy.ingrediends){
-      let updatedRecipy = {...foundOpenedRecipy};
+      let updatedRecipy = {
+        ...foundOpenedRecipy,
+        ingrediends: [...foundOpenedRecipy.ingrediends],
+      };
       updatedRecipy.ingrediends.sort((a, b) => b.amount - a.amount);
       return updatedRecipy
     } else return null

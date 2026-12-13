@@ -11,6 +11,7 @@ import {
   Type,
 } from '@angular/core';
 import type { GestureConfig, GestureDetail } from '@ionic/angular';
+import type { ItemReorderEventDetail } from '@ionic/angular';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ActivatedRoute,
@@ -47,6 +48,7 @@ import {
   NewRecipy,
   Product,
   ProductType,
+  PreparationStep,
   Recipy,
   RecipyCollection,
 } from 'src/app/models/recipies.models';
@@ -67,6 +69,17 @@ export function createIonModalMock<T = unknown>(): IonModalMock<T> {
 
 export function emitIonicEvent<T>(type: string, detail: T): CustomEvent<T> {
   return new CustomEvent<T>(type, { detail, bubbles: true, composed: true });
+}
+
+export function createItemReorderEventFixture(
+  from: number,
+  to: number,
+): CustomEvent<ItemReorderEventDetail> {
+  return emitIonicEvent('ionItemReorder', {
+    from,
+    to,
+    complete: vi.fn(() => undefined),
+  });
 }
 
 export function emitIonInputEvent(value: string | null): CustomEvent<{ value: string | null }> {
@@ -257,6 +270,12 @@ export function setComponentInputs<T extends object>(
 
 export function createImageUrlFixture(path = 'recipe-1.jpg'): string {
   return `https://example.test/images/${path}`;
+}
+
+export function createUploadedFileResultFixture(
+  url = createImageUrlFixture(),
+): string {
+  return url;
 }
 
 export function createImageBlobFixture(
@@ -929,10 +948,15 @@ export function createDateSelectionFixture(...values: string[]): string[] { retu
 export function createIngredientFixture(overrides: Partial<Ingredient> = {}): Ingredient {
   return { product: 'product-1', amount: 100, defaultUnit: MeasuringUnit.gr, ...overrides };
 }
+export function createPreparationStepFixture(
+  overrides: Partial<PreparationStep> = {},
+): PreparationStep {
+  return { description: 'Prepare ingredients', timeActive: 10, timePassive: 0, ...overrides };
+}
 export function createRecipeFixture(overrides: Partial<Recipy> = {}): Recipy {
   return {
     id: 'recipe-1', name: 'Test recipe', ingrediends: [createIngredientFixture()],
-    complexity: Complexity.simple, steps: [{ description: 'Prepare', timeActive: 10, timePassive: 0 }],
+    complexity: Complexity.simple, steps: [createPreparationStepFixture({ description: 'Prepare' })],
     type: [], author: 'Test author', createdOn: 0, isSplitIntoGroups: false, isBaseRecipy: true,
     ...overrides,
   };
@@ -971,7 +995,7 @@ export function createDraftRecipeFixture(overrides: Partial<DraftRecipy> = {}): 
 export function createNewRecipeFixture(overrides: Partial<NewRecipy> = {}): NewRecipy {
   return {
     name: 'New test recipe', ingrediends: [createIngredientFixture()], complexity: Complexity.simple,
-    steps: [{ description: 'Prepare', timeActive: 10, timePassive: 0 }], type: [], author: 'Test author',
+    steps: [createPreparationStepFixture({ description: 'Prepare' })], type: [], author: 'Test author',
     createdOn: 0, isSplitIntoGroups: false, isBaseRecipy: true, ...overrides,
   };
 }

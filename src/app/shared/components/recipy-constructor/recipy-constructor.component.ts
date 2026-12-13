@@ -26,7 +26,7 @@ import {
 } from 'src/app/models/recipies.models';
 import { getUnitText } from 'src/app/pages/recipies/utils/recipy.utils';
 import { ItemReorderEventDetail } from '@ionic/angular';
-import { debounceTime, Subject, Subscription } from 'rxjs';
+import { debounceTime, finalize, Subject, Subscription } from 'rxjs';
 import { RecipiesService } from 'src/app/services/recipies.service';
 import { UserDataService } from 'src/app/services/user-data.service';
 
@@ -57,9 +57,8 @@ export class RecipyConstructorComponent implements OnChanges, OnInit, OnDestroy 
   changesDetected$ = new Subject<void>()
 
   get isPublished(): boolean {
-    if (this.recipyToPatch) {
-      return 'id' in this.recipyToPatch;
-    } else return false;
+    const recipyToPatch = this.recipyToPatch();
+    return !!recipyToPatch && 'id' in recipyToPatch;
   }
 
   get isSavedDraft(): boolean {
@@ -85,6 +84,7 @@ export class RecipyConstructorComponent implements OnChanges, OnInit, OnDestroy 
   MeasuringUnit = MeasuringUnit;
 
   isAddNewProduct = false;
+  isSubmitting = false;
 
   subscriptions = new Subscription()
 
@@ -115,7 +115,8 @@ export class RecipyConstructorComponent implements OnChanges, OnInit, OnDestroy 
 
   ngOnInit(): void {
     this.tags = this.gettags();
-    if (!this.recipyToPatch || !('id' in this.recipyToPatch)) {
+    const recipyToPatch = this.recipyToPatch();
+    if (!recipyToPatch || !('id' in recipyToPatch)) {
       this.subscriptions.add(
         this.changesDetected$.pipe(debounceTime(SAVE_CHANGES_AFTER)).subscribe(() => {
           this.saveEditedDraft()
@@ -242,20 +243,34 @@ export class RecipyConstructorComponent implements OnChanges, OnInit, OnDestroy 
   }
 
   saveNewRecipy() {
+    if (this.isSubmitting) {
+      return;
+    }
     let recipy: NewRecipy = this.collectDataNewRecipyOrDraft();
-    this.recipiesService.addNewRecipy(recipy).subscribe(() => {
-      this.reset()
-    })
+    this.isSubmitting = true;
+    this.recipiesService.addNewRecipy(recipy)
+      .pipe(finalize(() => this.isSubmitting = false))
+      .subscribe(savedRecipy => {
+        if (savedRecipy) {
+          this.reset();
+        }
+      });
 
   }
 
 
 
   updateRecipy() {
+    if (this.isSubmitting) {
+      return;
+    }
     let updated: Recipy | null = this.collectDataExistingRecipy();
     console.log(updated);
     if (updated) {
-      this.recipiesService.updateRecipy(updated).subscribe()
+      this.isSubmitting = true;
+      this.recipiesService.updateRecipy(updated)
+        .pipe(finalize(() => this.isSubmitting = false))
+        .subscribe()
     }
   }
 

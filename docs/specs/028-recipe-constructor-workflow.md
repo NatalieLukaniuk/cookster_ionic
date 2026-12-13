@@ -29,8 +29,8 @@ Protect the most complex recipe-authoring path: add ingredients/steps/preparatio
 - Recipe modal: initialization of recipe state and service dependencies, close role/data once, and no implicit save/delete on close.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `add-ingredient.component.ts`.
-- [ ] Add and pass tests for `preps.component.ts`.
-- [ ] Add and pass comprehensive constructor tests for `recipy-constructor.component.ts`.
-- [ ] Add and pass tests for `recipy-modal.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `add-ingredient.component.ts`.
+- [x] Add and pass tests for `preps.component.ts`.
+- [x] Add and pass comprehensive constructor tests for `recipy-constructor.component.ts`.
+- [x] Add and pass tests for `recipy-modal.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
