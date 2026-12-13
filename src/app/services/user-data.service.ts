@@ -39,15 +39,16 @@ export class UserDataService {
     const userId = this.currentUser()?.id
     if (!this.currentUser() || !userId) return of(null);
 
+    const clonedUpdates = structuredClone(updates);
     this.uiService.setIsLoadingTrue();
-    return this.userApiService.updateUser(userId, updates).pipe(
+    return this.userApiService.updateUser(userId, clonedUpdates).pipe(
       take(1),
       tap(() => {
         this.currentUser.update(curr => {
           if (!curr) {
             return null
           } else {
-            return { ...curr, ...updates }
+            return { ...curr, ...clonedUpdates }
           }
         })
       }),
@@ -134,7 +135,7 @@ export class UserDataService {
   }
 
   updateDraftRecipy(recipy: DraftRecipy, order: number) {
-    let currentDrafts = this.userDraftRecipies();
+    const currentDrafts = this.userDraftRecipies().slice();
     currentDrafts[order] = recipy;
     this.updateUserData({ draftRecipies: currentDrafts }).subscribe((user: User | null) => {
       if (user) {

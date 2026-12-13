@@ -29,8 +29,8 @@ Protect the central state and write operations that support authentication, reci
 - `UserDataService`: every user/preferences/no-show/family/collection/shopping/draft mutation plus calendar recipe/comment add-update-remove and old-data deletion; assert API receives complete cloned payloads and state is not partially mutated on failure.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass the spec for `src/app/services/data-mapping.service.ts`.
-- [ ] Add and pass Firebase-mocked tests for `src/app/services/auth.service.ts`.
-- [ ] Add and pass the spec for `src/app/services/recipies.service.ts`.
-- [ ] Add and pass all mutation-path tests for `src/app/services/user-data.service.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass the spec for `src/app/services/data-mapping.service.ts`.
+- [x] Add and pass Firebase-mocked tests for `src/app/services/auth.service.ts`.
+- [x] Add and pass the spec for `src/app/services/recipies.service.ts`.
+- [x] Add and pass all mutation-path tests for `src/app/services/user-data.service.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

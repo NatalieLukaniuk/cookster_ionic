@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CommentsService } from './comments/comments.service';
 import { DialogsService } from './services/dialogs.service';
@@ -25,16 +25,24 @@ import {
   createUserDataServiceMock,
 } from 'src/testing/mocks';
 
-vi.mock('firebase/app', () => ({
-  initializeApp: vi.fn(),
+interface FirebaseUserMock {
+  email: string | null;
+  uid: string;
+}
+
+type AuthObserver = (user: FirebaseUserMock | null) => void;
+
+const firebaseAuth = vi.hoisted(() => ({
+  observer: undefined as AuthObserver | undefined,
+  signInWithEmailAndPassword: vi.fn(),
+  createUserWithEmailAndPassword: vi.fn(),
+  signOut: vi.fn(),
+  onAuthStateChanged: vi.fn<(callback: AuthObserver) => () => void>(),
+  getAuth: vi.fn(),
 }));
-vi.mock('firebase/auth', () => ({
-  getAuth: vi.fn(() => ({
-    onAuthStateChanged: vi.fn((callback: (user: null) => void) => {
-      callback(null);
-    }),
-  })),
-}));
+
+vi.mock('firebase/app', () => ({ initializeApp: vi.fn() }));
+vi.mock('firebase/auth', () => firebaseAuth);
 
 vi.mock('./comments/comments.service', () => ({ CommentsService: class {} }));
 vi.mock('./services/dialogs.service', () => ({ DialogsService: class {} }));
@@ -46,12 +54,13 @@ vi.mock('./services/ui.service', () => ({ UiService: class {} }));
 vi.mock('./services/user-data.service', () => ({ UserDataService: class {} }));
 
 describe('AppComponent', () => {
-  it('renders through the shared harness without real dependencies', async () => {
+  const configure = async () => {
     const uiService = createUiServiceMock();
     const productsService = createProductsServiceMock();
     const recipiesService = createRecipiesServiceMock();
     const userDataService = createUserDataServiceMock();
-
+    const authService = createAuthServiceMock();
+    const router = createRouterMock();
     await TestBed.configureTestingModule({
       declarations: [AppComponent],
       imports: [CommonModule],
@@ -62,19 +71,64 @@ describe('AppComponent', () => {
         { provide: RecipiesService, useValue: recipiesService },
         { provide: UserDataService, useValue: userDataService },
         { provide: CommentsService, useValue: createCommentsServiceMock() },
-        { provide: AuthService, useValue: createAuthServiceMock() },
+        { provide: AuthService, useValue: authService },
         { provide: DialogsService, useValue: createDialogsServiceMock() },
-        { provide: Router, useValue: createRouterMock() },
+        { provide: Router, useValue: router },
         { provide: LayoutService, useValue: createLayoutServiceMock() },
       ],
     }).compileComponents();
+    return {
+      fixture: TestBed.createComponent(AppComponent),
+      authService,
+      productsService,
+      recipiesService,
+      router,
+    };
+  };
 
-    const fixture = TestBed.createComponent(AppComponent);
+  beforeEach(() => {
+    firebaseAuth.observer = undefined;
+    firebaseAuth.onAuthStateChanged.mockImplementation(callback => {
+      firebaseAuth.observer = callback;
+      return vi.fn();
+    });
+    firebaseAuth.getAuth.mockReturnValue({ onAuthStateChanged: firebaseAuth.onAuthStateChanged });
+  });
+
+  it('renders through the shared harness without real dependencies', async () => {
+    const { fixture, productsService, recipiesService } = await configure();
+
     fixture.detectChanges();
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('ion-app')).toBeTruthy();
     expect(productsService.loadProducts).toHaveBeenCalledOnce();
     expect(recipiesService.loadRecipies).toHaveBeenCalledOnce();
+  });
+
+  it('dispatches every auth observer emission and leaves navigation to consumers', async () => {
+    const { fixture, authService, router } = await configure();
+    fixture.componentInstance.subscribeIsLoggedIn();
+    const observer = firebaseAuth.observer;
+    expect(observer).toBeTypeOf('function');
+    const user: FirebaseUserMock = { email: 'observer@example.com', uid: 'observer-user' };
+
+    observer!(user);
+    observer!(user);
+    observer!({ email: null, uid: 'unexpected-email-less' });
+    observer!(null);
+    observer!(null);
+
+    expect(fixture.componentInstance.isAuthCheckComplete).toBe(true);
+    expect(fixture.componentInstance.isLoggedIn).toBe(false);
+    expect(authService.processIsLoggedIn).toHaveBeenNthCalledWith(1, user);
+    expect(authService.processIsLoggedIn).toHaveBeenNthCalledWith(2, user);
+    expect(authService.processIsLoggedIn).toHaveBeenNthCalledWith(3, {
+      email: null,
+      uid: 'unexpected-email-less',
+    });
+    expect(authService.processIsNotLoggedIn).toHaveBeenCalledTimes(2);
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 });

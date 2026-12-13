@@ -180,14 +180,20 @@ export function createProductsServiceMock(overrides: Partial<ProductsServiceMock
 }
 
 export function createRecipiesServiceMock(overrides: Record<string, unknown> = {}) {
+  const recipies = signal<Recipy[]>([]);
+  const isRecipiesLoaded = signal(false);
+  const missingIngredients = signal<string[]>([]);
   return withOverrides({
-    getRecipies: signal<Recipy[]>([]).asReadonly(),
-    recipiesInRandomOrder: signal<Recipy[]>([]).asReadonly(),
-    recipiesWithFilterEnabled: signal<Recipy[]>([]).asReadonly(),
-    recipiesWithFilterEnabledCount: signal(0).asReadonly(),
-    hiddenRecipies: signal<Recipy[]>([]).asReadonly(),
-    getIsRecipiesLoaded: signal(false).asReadonly(),
-    missingIngredients: signal<string[]>([]).asReadonly(),
+    recipies,
+    isRecipiesLoaded,
+    missingIngredientsState: missingIngredients,
+    getRecipies: recipies.asReadonly(),
+    recipiesInRandomOrder: computed(() => recipies()),
+    recipiesWithFilterEnabled: computed(() => recipies()),
+    recipiesWithFilterEnabledCount: computed(() => recipies().length),
+    hiddenRecipies: computed(() => [] as Recipy[]),
+    getIsRecipiesLoaded: isRecipiesLoaded.asReadonly(),
+    missingIngredients: missingIngredients.asReadonly(),
     loadRecipies: vi.fn((): Observable<Recipy[]> => of([])),
     updateRecipy: vi.fn((): Observable<Recipy | null> => of(null)),
     addNewRecipy: vi.fn((): Observable<Recipy | null> => of(null)),
@@ -269,15 +275,40 @@ export function createUserDataServiceMock(overrides: Partial<UserDataServiceMock
 }
 
 export function createUserServiceMock(overrides: Record<string, unknown> = {}) {
-  return withOverrides({
-    allUsers: undefined as User[] | undefined,
-    userAtFirebaseAuth: undefined as User | undefined,
-    $currentUserId: signal<string | null>(null).asReadonly(),
-    allUsersMapping: [],
+  const allUsers = signal<User[] | undefined>(undefined);
+  const userAtFirebaseAuth = signal<User | undefined>(undefined);
+  const allUsersMapping = signal<UserMappingItem[]>([]);
+  const currentUserId = signal<string | null>(null);
+  const mock = withOverrides({
+    allUsersState: allUsers,
+    userAtFirebaseAuthState: userAtFirebaseAuth,
+    allUsersMappingState: allUsersMapping,
+    currentUserId,
+    $currentUserId: currentUserId.asReadonly(),
     getUserData: vi.fn(),
     getCurrentUserData: vi.fn(),
     addUser: vi.fn(),
   }, overrides);
+
+  Object.defineProperties(mock, {
+    allUsers: {
+      configurable: true,
+      get: () => allUsers(),
+      set: (users: User[] | undefined) => allUsers.set(users),
+    },
+    userAtFirebaseAuth: {
+      configurable: true,
+      get: () => userAtFirebaseAuth(),
+      set: (user: User | undefined) => userAtFirebaseAuth.set(user),
+    },
+    allUsersMapping: {
+      configurable: true,
+      get: () => allUsersMapping(),
+      set: (mapping: UserMappingItem[]) => allUsersMapping.set(mapping),
+    },
+  });
+
+  return mock;
 }
 
 export function createAuthServiceMock(overrides: Record<string, unknown> = {}) {
@@ -291,29 +322,28 @@ export function createAuthServiceMock(overrides: Record<string, unknown> = {}) {
 }
 
 export function createFiltersServiceMock(overrides: Record<string, unknown> = {}) {
+  const currentFilters = signal<Filters>(makeFilters());
+  const isShowWidget = signal(false);
   return withOverrides({
-    getCurrentFilters: signal({
-      ingredientsToExclude: [],
-      ingredientsToInclude: [],
-      maxPrepTime: 0,
-      tagsToShow: [],
-      tagsToExclude: [],
-      collectionsToInclude: [],
-      search: '',
-    }).asReadonly(),
-    isShowWidget: signal(false).asReadonly(),
+    currentFilters,
+    isShowWidgetState: isShowWidget,
+    getCurrentFilters: currentFilters.asReadonly(),
+    isShowWidget: isShowWidget.asReadonly(),
     clearSearch$: new Subject<void>(),
-    clearSearch: vi.fn(),
+    clearSearch: vi.fn(() => {
+      currentFilters.update(filters => ({ ...filters, search: '' }));
+    }),
     toggleIngredsToshow: vi.fn(),
     toggleIngredsToNotshow: vi.fn(),
     toggleTagToShow: vi.fn(),
     toggleTagToExclude: vi.fn(),
     toggleCollectionToShow: vi.fn(),
-    toggleSearch: vi.fn(),
+    toggleSearch: vi.fn((search: string) => currentFilters.update(filters => ({ ...filters, search })),
+    ),
     toggleSorting: vi.fn(),
     toggleSortingDirection: vi.fn(),
     resetSortingToDefault: vi.fn(),
-    resetFilters: vi.fn(),
+    resetFilters: vi.fn(() => currentFilters.set(makeFilters())),
   }, overrides);
 }
 
@@ -462,18 +492,18 @@ export function createProductsApiServiceMock(overrides: Partial<ProductsApiServi
 export function createRecipiesApiServiceMock(overrides: Record<string, unknown> = {}) {
   const addRecipy$ = new Subject<{ name: string }>();
   const updateRecipy$ = new Subject<Recipy>();
-  const recipies$ = new Subject<Recipy[]>();
+  const recipies$ = new Subject<Record<string, Recipy> | null>();
   const recipy$ = new Subject<Recipy>();
   const ingredients$ = new Subject<Record<string, string>>();
   return withOverrides({
     addRecipy$, updateRecipy$, recipies$, recipy$, ingredients$,
-    addRecipy: vi.fn(() => addRecipy$.asObservable()),
-    updateRecipy: vi.fn(() => updateRecipy$.asObservable()),
-    getRecipies: vi.fn(() => recipies$.asObservable()),
-    getRecipyById: vi.fn(() => recipy$.asObservable()),
-    deleteRecipy: vi.fn(() => of(undefined)),
-    saveToIngredientsToAddArray: vi.fn(() => of({ name: 'ingredient-1' })),
-    getIngredientsToAdd: vi.fn(() => ingredients$.asObservable()),
+    addRecipy: vi.fn<(recipy: NewRecipy) => Observable<{ name: string }>>(() => addRecipy$.asObservable()),
+    updateRecipy: vi.fn<(id: string, recipy: Recipy) => Observable<Recipy>>(() => updateRecipy$.asObservable()),
+    getRecipies: vi.fn((): Observable<Record<string, Recipy> | null> => recipies$.asObservable()),
+    getRecipyById: vi.fn<(id: string) => Observable<Recipy>>(() => recipy$.asObservable()),
+    deleteRecipy: vi.fn<(id: string) => Observable<unknown>>(() => of(undefined)),
+    saveToIngredientsToAddArray: vi.fn<(ingredient: string) => Observable<{ name: string }>>(() => of({ name: 'ingredient-1' })),
+    getIngredientsToAdd: vi.fn((): Observable<Record<string, string>> => ingredients$.asObservable()),
   }, overrides);
 }
 
