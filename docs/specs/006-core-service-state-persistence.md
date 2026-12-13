@@ -29,8 +29,8 @@ Protect cached domain state for products, users, comments, and product-aware uni
 - `ConvertToSelectedUnitPipe`: known/unknown product, density present/missing, zero amount, invalid unit, and pure repeated calls.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass the spec for `src/app/services/products.service.ts`.
-- [ ] Add and pass the spec for `src/app/services/user.service.ts`.
-- [ ] Add and pass the spec for `src/app/comments/comments.service.ts`.
-- [ ] Add and pass the spec for `src/app/shared/pipes/convert-to-selected-unit.pipe.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass the spec for `src/app/services/products.service.ts`.
+- [x] Add and pass the spec for `src/app/services/user.service.ts`.
+- [x] Add and pass the spec for `src/app/comments/comments.service.ts`.
+- [x] Add and pass the spec for `src/app/shared/pipes/convert-to-selected-unit.pipe.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

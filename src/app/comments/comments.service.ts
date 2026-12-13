@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Comment } from "src/app/models/comments.models";
-import * as moment from "moment";
+import moment from 'moment';
 import { CommentsApiService } from './comments-api.service';
 import { map, take, tap } from 'rxjs';
 

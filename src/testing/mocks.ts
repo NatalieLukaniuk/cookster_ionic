@@ -1,4 +1,4 @@
-import { ElementRef, NgZone, signal } from '@angular/core';
+import { ElementRef, NgZone, Signal, WritableSignal, computed, signal } from '@angular/core';
 import {
   ActivatedRoute,
   ActivatedRouteSnapshot,
@@ -10,17 +10,20 @@ import { Observable, Subject, of } from 'rxjs';
 import { vi } from 'vitest';
 import { afterEach } from 'vitest';
 import { Role, User, UserMappingItem } from 'src/app/models/auth.models';
-import { CalendarRecipyInDatabase_Reworked, RecipyForCalendar_Reworked } from 'src/app/models/calendar.models';
+import { FamilyMember, Preferences } from 'src/app/models/auth.models';
+import { CalendarComment, CalendarRecipyInDatabase_Reworked, RecipyForCalendar_Reworked } from 'src/app/models/calendar.models';
 import { Comment } from 'src/app/models/comments.models';
 import { Filters, RecipySorting, RecipySortingDirection } from 'src/app/models/filters.models';
 import {
   Complexity,
+  DraftRecipy,
   Ingredient,
   MeasuringUnit,
   NewRecipy,
   Product,
   ProductType,
   Recipy,
+  RecipyCollection,
 } from 'src/app/models/recipies.models';
 import { ShoppingList } from 'src/app/models/shopping-list.models';
 
@@ -64,22 +67,57 @@ const withOverrides = <T extends object>(defaults: T, overrides: Partial<T>): T 
   ...overrides,
 });
 
-export function createUiServiceMock(overrides: Record<string, unknown> = {}) {
+export interface UiServiceMock {
+  isLoading: WritableSignal<boolean>;
+  successMessage: WritableSignal<string | null>;
+  error: WritableSignal<string | null>;
+  isSidebarOpen: WritableSignal<boolean>;
+  currentRoute: WritableSignal<string>;
+  previousRoute: WritableSignal<string>;
+  getIsLoading: Signal<boolean>;
+  getIsSuccessMessage: Signal<string | null>;
+  getIsError: Signal<string | null>;
+  getIsSidebarOpen: Signal<boolean>;
+  getCurrentRoute: Signal<string>;
+  getPreviousRoute: Signal<string>;
+  setCurrentRoute: ReturnType<typeof vi.fn<(route: string) => void>>;
+  setIsLoadingTrue: ReturnType<typeof vi.fn<() => void>>;
+  setIsLoadingFalse: ReturnType<typeof vi.fn<() => void>>;
+  showSuccessMessage: ReturnType<typeof vi.fn<(message: string) => void>>;
+  dismissSuccessMessage: ReturnType<typeof vi.fn<() => void>>;
+  setError: ReturnType<typeof vi.fn<(message: string) => void>>;
+  resetError: ReturnType<typeof vi.fn<() => void>>;
+  setIsSidebarOpen: ReturnType<typeof vi.fn<(isOpen: boolean) => void>>;
+}
+
+export function createUiServiceMock(overrides: Partial<UiServiceMock> = {}): UiServiceMock {
+  const isLoading = signal(false);
+  const successMessage = signal<string | null>(null);
+  const error = signal<string | null>(null);
+  const isSidebarOpen = signal(false);
+  const currentRoute = signal('');
+  const previousRoute = signal('');
   return withOverrides({
-    getIsLoading: signal(false).asReadonly(),
-    getIsSuccessMessage: signal<string | null>(null).asReadonly(),
-    getIsError: signal<string | null>(null).asReadonly(),
-    getIsSidebarOpen: signal(false).asReadonly(),
-    getCurrentRoute: signal('').asReadonly(),
-    getPreviousRoute: signal('').asReadonly(),
-    setCurrentRoute: vi.fn(),
-    setIsLoadingTrue: vi.fn(),
-    setIsLoadingFalse: vi.fn(),
-    showSuccessMessage: vi.fn(),
-    dismissSuccessMessage: vi.fn(),
-    setError: vi.fn(),
-    resetError: vi.fn(),
-    setIsSidebarOpen: vi.fn(),
+    isLoading,
+    successMessage,
+    error,
+    isSidebarOpen,
+    currentRoute,
+    previousRoute,
+    getIsLoading: isLoading.asReadonly(),
+    getIsSuccessMessage: successMessage.asReadonly(),
+    getIsError: error.asReadonly(),
+    getIsSidebarOpen: isSidebarOpen.asReadonly(),
+    getCurrentRoute: currentRoute.asReadonly(),
+    getPreviousRoute: previousRoute.asReadonly(),
+    setCurrentRoute: vi.fn<(route: string) => void>(route => currentRoute.set(route)),
+    setIsLoadingTrue: vi.fn(() => isLoading.set(true)),
+    setIsLoadingFalse: vi.fn(() => isLoading.set(false)),
+    showSuccessMessage: vi.fn<(message: string) => void>(message => successMessage.set(message)),
+    dismissSuccessMessage: vi.fn(() => successMessage.set(null)),
+    setError: vi.fn<(message: string) => void>(message => error.set(message)),
+    resetError: vi.fn(() => error.set(null)),
+    setIsSidebarOpen: vi.fn<(isOpen: boolean) => void>(isOpen => isSidebarOpen.set(isOpen)),
   }, overrides);
 }
 
@@ -99,15 +137,45 @@ export function createLayoutServiceMock(overrides: Record<string, unknown> = {})
   }, overrides);
 }
 
-export function createProductsServiceMock(overrides: Record<string, unknown> = {}) {
+export interface ProductsServiceMock {
+  products: WritableSignal<Product[]>;
+  sortedProducts: WritableSignal<Product[]>;
+  isProductsLoaded: WritableSignal<boolean>;
+  ingredientsToAdd: WritableSignal<string[]>;
+  getProducts: Signal<Product[]>;
+  getSortedProducts: Signal<Product[]>;
+  getIsProductsLoaded: Signal<boolean>;
+  getIngredientsToAdd: Signal<string[]>;
+  getProductById: (id: string) => Product | undefined;
+  getProductByName: (name: string) => Product | undefined;
+  getProductIdByName: (name: string) => string;
+  loadProducts: ReturnType<typeof vi.fn<() => Observable<Product[]>>>;
+  addNewProduct: ReturnType<typeof vi.fn<(product: Partial<Product>) => void>>;
+  updateProduct: ReturnType<typeof vi.fn<(product: Product) => Observable<Product | null>>>;
+}
+
+export function createProductsServiceMock(overrides: Partial<ProductsServiceMock> = {}): ProductsServiceMock {
+  const products = signal<Product[]>([]);
+  const sortedProducts = signal<Product[]>([]);
+  const isProductsLoaded = signal(false);
+  const ingredientsToAdd = signal<string[]>([]);
   return withOverrides({
-    getProducts: signal<Product[]>([]).asReadonly(),
-    getSortedProducts: signal<Product[]>([]).asReadonly(),
-    getIsProductsLoaded: signal(false).asReadonly(),
-    getIngredientsToAdd: signal<string[]>([]).asReadonly(),
+    products,
+    sortedProducts,
+    isProductsLoaded,
+    ingredientsToAdd,
+    getProducts: products.asReadonly(),
+    getSortedProducts: sortedProducts.asReadonly(),
+    getIsProductsLoaded: isProductsLoaded.asReadonly(),
+    getIngredientsToAdd: ingredientsToAdd.asReadonly(),
+    getProductById: vi.fn((id: string) => products().find(product => product.id === id)),
+    getProductByName: vi.fn((name: string) => products().find(product => product.name === name)),
+    getProductIdByName: vi.fn((name: string) => products().find(
+      product => product.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+    )?.id ?? ''),
     loadProducts: vi.fn((): Observable<Product[]> => of([])),
-    addNewProduct: vi.fn(),
-    updateProduct: vi.fn((): Observable<Product | null> => of(null)),
+    addNewProduct: vi.fn<(product: Partial<Product>) => void>(),
+    updateProduct: vi.fn<(product: Product) => Observable<Product | null>>(() => of(null)),
   }, overrides);
 }
 
@@ -127,39 +195,76 @@ export function createRecipiesServiceMock(overrides: Record<string, unknown> = {
   }, overrides);
 }
 
-export function createUserDataServiceMock(overrides: Record<string, unknown> = {}) {
+export interface UserDataServiceMock {
+  currentUser: WritableSignal<User | null>;
+  isUserLoggedIn: Signal<boolean>;
+  isAdmin: Signal<boolean>;
+  userId: Signal<string | null>;
+  userEmail: Signal<string | null>;
+  userShoppingLists: Signal<ShoppingList[]>;
+  userImg: Signal<string | null>;
+  userRole: Signal<Role | null>;
+  userRecipeCollections: Signal<RecipyCollection[]>;
+  userDraftRecipies: Signal<DraftRecipy[]>;
+  userPreferences: Signal<Preferences | null>;
+  userFamily: Signal<FamilyMember[]>;
+  userPlannedRecipies: Signal<CalendarRecipyInDatabase_Reworked[]>;
+  userPlannedComments: Signal<CalendarComment[]>;
+  setCurrentUser: ReturnType<typeof vi.fn<(user: User) => void>>;
+  resetCurrentUser: ReturnType<typeof vi.fn<() => void>>;
+  updatePreferences: ReturnType<typeof vi.fn<(preferences: Preferences) => void>>;
+  updateNoShowRecipies: ReturnType<typeof vi.fn<(ids: string[]) => void>>;
+  updateFamily: ReturnType<typeof vi.fn<(family: FamilyMember[]) => void>>;
+  createCollection: ReturnType<typeof vi.fn<(name: string) => void>>;
+  updateCollections: ReturnType<typeof vi.fn<(collections: RecipyCollection[]) => void>>;
+  updateShoppingLists: ReturnType<typeof vi.fn<(lists: ShoppingList[]) => void>>;
+  addDraftRecipy: ReturnType<typeof vi.fn<(recipy: DraftRecipy) => void>>;
+  updateDraftRecipy: ReturnType<typeof vi.fn<(recipy: DraftRecipy, order: number) => void>>;
+  deleteDraftRecipy: ReturnType<typeof vi.fn<(index: number) => void>>;
+  addRecipyToCalendar: ReturnType<typeof vi.fn<(recipy: RecipyForCalendar_Reworked) => void>>;
+  addCommentToCalendar: ReturnType<typeof vi.fn<(comment: string, date: Date, isReminder: boolean) => void>>;
+  updateCommentInCalendar: ReturnType<typeof vi.fn<(previous: CalendarComment, next: CalendarComment) => void>>;
+  removeCommentFromCalendar: ReturnType<typeof vi.fn<(comment: CalendarComment) => void>>;
+  updateRecipyInCalendar: ReturnType<typeof vi.fn<(previous: RecipyForCalendar_Reworked, next: RecipyForCalendar_Reworked) => void>>;
+  removeRecipyFromCalendar: ReturnType<typeof vi.fn<(recipy: RecipyForCalendar_Reworked) => void>>;
+  removePlannedRecipiesOlderThan: ReturnType<typeof vi.fn<(date: Date) => void>>;
+}
+
+export function createUserDataServiceMock(overrides: Partial<UserDataServiceMock> = {}): UserDataServiceMock {
+  const currentUser = signal<User | null>(null);
   return withOverrides({
-    isUserLoggedIn: signal(false).asReadonly(),
-    isAdmin: signal(false).asReadonly(),
-    userId: signal<string | null>(null).asReadonly(),
-    userEmail: signal<string | null>(null).asReadonly(),
-    userShoppingLists: signal<ShoppingList[]>([]).asReadonly(),
-    userImg: signal<string | null>(null).asReadonly(),
-    userRole: signal<Role | null>(null).asReadonly(),
-    userRecipeCollections: signal([]).asReadonly(),
-    userDraftRecipies: signal([]).asReadonly(),
-    userPreferences: signal(null).asReadonly(),
-    userFamily: signal([]).asReadonly(),
-    userPlannedRecipies: signal<CalendarRecipyInDatabase_Reworked[]>([]).asReadonly(),
-    userPlannedComments: signal([]).asReadonly(),
-    setCurrentUser: vi.fn(),
-    resetCurrentUser: vi.fn(),
-    updatePreferences: vi.fn(),
-    updateNoShowRecipies: vi.fn(),
-    updateFamily: vi.fn(),
-    createCollection: vi.fn(),
-    updateCollections: vi.fn(),
-    updateShoppingLists: vi.fn(),
-    addDraftRecipy: vi.fn(),
-    updateDraftRecipy: vi.fn(),
-    deleteDraftRecipy: vi.fn(),
-    addRecipyToCalendar: vi.fn(),
-    addCommentToCalendar: vi.fn(),
-    updateCommentInCalendar: vi.fn(),
-    removeCommentFromCalendar: vi.fn(),
-    updateRecipyInCalendar: vi.fn(),
-    removeRecipyFromCalendar: vi.fn(),
-    removePlannedRecipiesOlderThan: vi.fn(),
+    currentUser,
+    isUserLoggedIn: computed(() => !!currentUser()),
+    isAdmin: computed(() => currentUser()?.role === Role.Admin),
+    userId: computed(() => currentUser()?.id ?? null),
+    userEmail: computed(() => currentUser()?.email ?? null),
+    userShoppingLists: computed(() => currentUser()?.shoppingLists ?? []),
+    userImg: computed(() => currentUser()?.img ?? null),
+    userRole: computed(() => currentUser()?.role ?? null),
+    userRecipeCollections: computed(() => currentUser()?.collections ?? []),
+    userDraftRecipies: computed(() => currentUser()?.draftRecipies ?? []),
+    userPreferences: computed(() => currentUser()?.preferences ?? null),
+    userFamily: computed(() => currentUser()?.family ?? []),
+    userPlannedRecipies: computed(() => currentUser()?.plannedRecipies ?? []),
+    userPlannedComments: computed(() => currentUser()?.plannedComments ?? []),
+    setCurrentUser: vi.fn<(user: User) => void>(user => currentUser.set(user)),
+    resetCurrentUser: vi.fn(() => currentUser.set(null)),
+    updatePreferences: vi.fn<(preferences: Preferences) => void>(),
+    updateNoShowRecipies: vi.fn<(ids: string[]) => void>(),
+    updateFamily: vi.fn<(family: FamilyMember[]) => void>(),
+    createCollection: vi.fn<(name: string) => void>(),
+    updateCollections: vi.fn<(collections: RecipyCollection[]) => void>(),
+    updateShoppingLists: vi.fn<(lists: ShoppingList[]) => void>(),
+    addDraftRecipy: vi.fn<(recipy: DraftRecipy) => void>(),
+    updateDraftRecipy: vi.fn<(recipy: DraftRecipy, order: number) => void>(),
+    deleteDraftRecipy: vi.fn<(index: number) => void>(),
+    addRecipyToCalendar: vi.fn<(recipy: RecipyForCalendar_Reworked) => void>(),
+    addCommentToCalendar: vi.fn<(comment: string, date: Date, isReminder: boolean) => void>(),
+    updateCommentInCalendar: vi.fn<(previous: CalendarComment, next: CalendarComment) => void>(),
+    removeCommentFromCalendar: vi.fn<(comment: CalendarComment) => void>(),
+    updateRecipyInCalendar: vi.fn<(previous: RecipyForCalendar_Reworked, next: RecipyForCalendar_Reworked) => void>(),
+    removeRecipyFromCalendar: vi.fn<(recipy: RecipyForCalendar_Reworked) => void>(),
+    removePlannedRecipiesOlderThan: vi.fn<(date: Date) => void>(),
   }, overrides);
 }
 
@@ -294,13 +399,26 @@ export function createSaveAsPdfServiceMock(overrides: Record<string, unknown> = 
   return withOverrides({ captureScreen: vi.fn() }, overrides);
 }
 
+export interface AuthApiServiceMock {
+  addUser$: Subject<{ name: string }>;
+  updateUser$: Subject<User>;
+  allUsers$: Subject<UserMappingItem[]>;
+  addNewUser$: Subject<UserMappingItem[]>;
+  user$: Subject<User>;
+  addUser: ReturnType<typeof vi.fn<(user: Partial<User>) => Observable<{ name: string }>>>;
+  updateUser: ReturnType<typeof vi.fn<(id: string, update: Partial<User>) => Observable<User>>>;
+  getAllUsers: ReturnType<typeof vi.fn<() => Observable<UserMappingItem[]>>>;
+  addNewUser: ReturnType<typeof vi.fn<(users: UserMappingItem[]) => Observable<UserMappingItem[]>>>;
+  getUser: ReturnType<typeof vi.fn<(id: string) => Observable<User>>>;
+}
+
 export function createAuthApiServiceMock(
-  overrides: Record<string, unknown> = {},
-) {
+  overrides: Partial<AuthApiServiceMock> = {},
+): AuthApiServiceMock {
   const addUser$ = new Subject<{ name: string }>();
   const updateUser$ = new Subject<User>();
-  const allUsers$ = new Subject<unknown[]>();
-  const addNewUser$ = new Subject<unknown[]>();
+  const allUsers$ = new Subject<UserMappingItem[]>();
+  const addNewUser$ = new Subject<UserMappingItem[]>();
   const user$ = new Subject<User>();
   return withOverrides({
     addUser$: addUser$,
@@ -308,24 +426,36 @@ export function createAuthApiServiceMock(
     allUsers$: allUsers$,
     addNewUser$: addNewUser$,
     user$: user$,
-    addUser: vi.fn(() => addUser$.asObservable()),
-    updateUser: vi.fn(() => updateUser$.asObservable()),
-    getAllUsers: vi.fn(() => allUsers$.asObservable()),
-    addNewUser: vi.fn(() => addNewUser$.asObservable()),
-    getUser: vi.fn(() => user$.asObservable()),
+    addUser: vi.fn<(user: Partial<User>) => Observable<{ name: string }>>(() => addUser$.asObservable()),
+    updateUser: vi.fn<(id: string, update: Partial<User>) => Observable<User>>(() => updateUser$.asObservable()),
+    getAllUsers: vi.fn((): Observable<UserMappingItem[]> => allUsers$.asObservable()),
+    addNewUser: vi.fn<(users: UserMappingItem[]) => Observable<UserMappingItem[]>>(() => addNewUser$.asObservable()),
+    getUser: vi.fn<(id: string) => Observable<User>>(() => user$.asObservable()),
   }, overrides);
 }
 
-export function createProductsApiServiceMock(overrides: Record<string, unknown> = {}) {
+export interface ProductsApiServiceMock {
+  addProduct$: Subject<{ name: string }>;
+  deleteProduct$: Subject<unknown>;
+  products$: Subject<Record<string, Product> | null>;
+  updateProduct$: Subject<Product>;
+  addProduct: ReturnType<typeof vi.fn<(product: Partial<Product>) => Observable<{ name: string }>>>;
+  deleteProduct: ReturnType<typeof vi.fn<(product: Product) => Observable<unknown>>>;
+  getProducts: ReturnType<typeof vi.fn<() => Observable<Record<string, Product> | null>>>;
+  updateProduct: ReturnType<typeof vi.fn<(id: string, product: Product) => Observable<Product>>>;
+}
+
+export function createProductsApiServiceMock(overrides: Partial<ProductsApiServiceMock> = {}): ProductsApiServiceMock {
   const addProduct$ = new Subject<{ name: string }>();
-  const products$ = new Subject<Record<string, Product>>();
+  const deleteProduct$ = new Subject<unknown>();
+  const products$ = new Subject<Record<string, Product> | null>();
   const updateProduct$ = new Subject<Product>();
   return withOverrides({
-    addProduct$, products$, updateProduct$,
-    addProduct: vi.fn(() => addProduct$.asObservable()),
-    deleteProduct: vi.fn(() => of(undefined)),
-    getProducts: vi.fn(() => products$.asObservable()),
-    updateProduct: vi.fn(() => updateProduct$.asObservable()),
+    addProduct$, deleteProduct$, products$, updateProduct$,
+    addProduct: vi.fn<(product: Partial<Product>) => Observable<{ name: string }>>(() => addProduct$.asObservable()),
+    deleteProduct: vi.fn<(product: Product) => Observable<unknown>>(() => deleteProduct$.asObservable()),
+    getProducts: vi.fn((): Observable<Record<string, Product> | null> => products$.asObservable()),
+    updateProduct: vi.fn<(id: string, product: Product) => Observable<Product>>(() => updateProduct$.asObservable()),
   }, overrides);
 }
 
@@ -347,16 +477,28 @@ export function createRecipiesApiServiceMock(overrides: Record<string, unknown> 
   }, overrides);
 }
 
-export function createCommentsApiServiceMock(overrides: Record<string, unknown> = {}) {
+export interface CommentsApiServiceMock {
+  addComment$: Subject<{ name: string }>;
+  deleteComment$: Subject<unknown>;
+  comments$: Subject<Record<string, Comment> | null>;
+  updateComment$: Subject<Comment>;
+  addComment: ReturnType<typeof vi.fn<(comment: Comment) => Observable<{ name: string }>>>;
+  deleteComment: ReturnType<typeof vi.fn<(id: string) => Observable<unknown>>>;
+  getComments: ReturnType<typeof vi.fn<() => Observable<Record<string, Comment> | null>>>;
+  updateComment: ReturnType<typeof vi.fn<(id: string, comment: Comment) => Observable<Comment>>>;
+}
+
+export function createCommentsApiServiceMock(overrides: Partial<CommentsApiServiceMock> = {}): CommentsApiServiceMock {
   const addComment$ = new Subject<{ name: string }>();
+  const deleteComment$ = new Subject<unknown>();
   const comments$ = new Subject<Record<string, Comment> | null>();
   const updateComment$ = new Subject<Comment>();
   return withOverrides({
-    addComment$, comments$, updateComment$,
-    addComment: vi.fn(() => addComment$.asObservable()),
-    deleteComment: vi.fn(() => of(undefined)),
-    getComments: vi.fn(() => comments$.asObservable()),
-    updateComment: vi.fn(() => updateComment$.asObservable()),
+    addComment$, deleteComment$, comments$, updateComment$,
+    addComment: vi.fn<(comment: Comment) => Observable<{ name: string }>>(() => addComment$.asObservable()),
+    deleteComment: vi.fn<(id: string) => Observable<unknown>>(() => deleteComment$.asObservable()),
+    getComments: vi.fn((): Observable<Record<string, Comment> | null> => comments$.asObservable()),
+    updateComment: vi.fn<(id: string, comment: Comment) => Observable<Comment>>(() => updateComment$.asObservable()),
   }, overrides);
 }
 
