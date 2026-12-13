@@ -16,6 +16,8 @@ export default defineConfig({
     setupFiles: ['src/test-setup.ts'],
     include: [
       'src/app/app.component.spec.ts',
+      'src/app/pages/calendar/calendar.page.spec.ts',
+      'src/app/pages/shopping-list/shopping-list.page.spec.ts',
       'src/app/services/comparison.spec.ts',
       'src/app/shared/constants.spec.ts',
       'src/app/services/utils.spec.ts',

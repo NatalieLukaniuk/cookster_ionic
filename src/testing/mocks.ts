@@ -16,10 +16,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ActivatedRoute,
   ActivatedRouteSnapshot,
+  NavigationEnd,
+  NavigationStart,
   provideRouter,
   Router,
   RouterModule,
   RouterStateSnapshot,
+  UrlTree,
 } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
@@ -122,6 +125,7 @@ export interface ModalControllerMock<T = unknown> {
   create: ReturnType<typeof vi.fn<(options?: unknown) => Promise<OverlayMock<T>>>>;
   dismiss: ReturnType<typeof vi.fn<(data?: T | null, role?: string) => Promise<boolean>>>;
   overlay: OverlayMock<T>;
+  setDismissResult: (role: string, data?: T) => void;
 }
 
 export interface OverlayMock<T = unknown> {
@@ -873,6 +877,7 @@ export function createModalControllerMock<T = unknown>(
       return dismissal;
     }),
     overlay,
+    setDismissResult: (role, data) => overlay.setDismissResult(role, data),
   };
 }
 
@@ -880,8 +885,51 @@ export function createActionSheetControllerMock<T = unknown>(overlay: OverlayMoc
   return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
 }
 
+export function createAlertControllerMock<T = unknown>(overlay: OverlayMock<T> = createOverlayMock<T>()) {
+  return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
+}
+
 export function createToastControllerMock<T = unknown>(overlay: OverlayMock<T> = createOverlayMock<T>()) {
   return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
+}
+
+export function createPopoverControllerMock<T = unknown>(overlay: OverlayMock<T> = createOverlayMock<T>()) {
+  return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
+}
+
+export function createLoadingControllerMock<T = unknown>(overlay: OverlayMock<T> = createOverlayMock<T>()) {
+  return { create: vi.fn(async (_options?: unknown) => overlay), dismiss: vi.fn(async () => true), overlay };
+}
+
+export function createNavControllerMock() {
+  return {
+    navigateForward: vi.fn(async (_url: string | UrlTree, _options?: unknown) => true),
+    navigateBack: vi.fn(async (_url?: string | UrlTree, _options?: unknown) => true),
+    navigateRoot: vi.fn(async (_url: string | UrlTree, _options?: unknown) => true),
+    back: vi.fn(),
+    setDirection: vi.fn(),
+  };
+}
+
+export function createPlatformMock() {
+  const ready = Promise.resolve();
+  return {
+    ready: vi.fn(() => ready),
+    is: vi.fn((_platform: string) => false),
+    platforms: vi.fn(() => ['desktop']),
+    width: vi.fn(() => 1024),
+    height: vi.fn(() => 768),
+    resume: new Subject<void>(),
+    pause: new Subject<void>(),
+  };
+}
+
+export function createShoppingSlidingItemMock(id: string) {
+  return {
+    id,
+    close: vi.fn(async () => undefined),
+    getSlidingRatio: vi.fn(() => 0),
+  };
 }
 
 export function createGestureControllerMock() {
@@ -1211,19 +1259,36 @@ export function createDomControllerMock(options: DomControllerMockOptions = {}) 
 export function createRouterMock(overrides: Record<string, unknown> = {}) {
   const navigate = vi.fn(async () => true);
   const navigateByUrl = vi.fn(async () => true);
-  return withOverrides({
-    events: new Subject<unknown>(),
-    url: '/',
+  const events = new Subject<unknown>();
+  let currentUrl = typeof overrides.url === 'string' ? overrides.url : '/';
+  const mock = withOverrides({
+    events,
+    url: currentUrl,
     navigate,
     navigateByUrl,
     createUrlTree: vi.fn(() => ({})),
     serializeUrl: vi.fn(() => '/'),
     isActive: vi.fn(() => false),
+    setUrl: (url: string) => { currentUrl = url; },
+    emitNavigationStart: (url: string, id = 1) => {
+      events.next(new NavigationStart(id, url));
+    },
+    emitNavigationEnd: (url: string, id = 1, urlAfterRedirects = url) => {
+      currentUrl = urlAfterRedirects;
+      events.next(new NavigationEnd(id, url, urlAfterRedirects));
+    },
     resetNavigation: () => {
       navigate.mockClear();
       navigateByUrl.mockClear();
     },
   }, overrides);
+  Object.defineProperty(mock, 'url', {
+    configurable: true,
+    enumerable: true,
+    get: () => currentUrl,
+    set: (value: string) => { currentUrl = value; },
+  });
+  return mock;
 }
 
 export type TitleMock = Pick<Title, 'setTitle'>;

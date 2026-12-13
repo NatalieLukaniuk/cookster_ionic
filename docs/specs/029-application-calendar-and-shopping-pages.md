@@ -29,8 +29,15 @@ Complete Stage 1 by characterizing the three highest-level integrations: app sta
 - Integration tests assert service calls and local state but stub complex child templates; child behavior is covered by prior specs.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass app-level Firebase/router tests for `src/app/app.component.ts`.
-- [ ] Add and pass modal/calendar action tests for `src/app/pages/calendar/calendar.page.ts`.
-- [ ] Add and pass comprehensive list-flow tests for `src/app/pages/shopping-list/shopping-list.page.ts`.
-- [ ] Run the complete `npx vitest run` suite and `npm run build` with zero errors.
-- [ ] Record any newly discovered behavior gaps in this spec without changing production code during Stage 1.
+- [x] Add and pass app-level Firebase/router tests for `src/app/app.component.ts`.
+- [x] Add and pass modal/calendar action tests for `src/app/pages/calendar/calendar.page.ts`.
+- [x] Add and pass comprehensive list-flow tests for `src/app/pages/shopping-list/shopping-list.page.ts`.
+- [x] Run the complete `npx vitest run` suite and `npm run build` with zero errors.
+- [x] Record any newly discovered behavior gaps in this spec without changing production code during Stage 1.
+
+## 6. Characterized Behavior Gaps (No Production Changes)
+- `AppComponent` does not tear down its router event subscription when destroyed; a later `NavigationEnd` still updates route state. The auth-state unsubscribe callback is also not retained.
+- App logout delegates directly to `AuthService` without presenting a confirmation dialog.
+- Calendar comment creation normalizes the current date via local date fields and UTC construction. In the UTC+02 test environment, the displayed input date's ISO time is shifted forward two hours.
+- `ShoppingListPage.onSwiped` mutates the cached shopping-list item before calling persistence. If persistence throws, the visible cached state remains changed despite the failed save.
+- Calendar and shopping-list page templates contain their shared `app-header` and `ion-content`, but no page-level `ion-footer`; phone/wide-screen safe-area behavior and modal footer layout remain uncharacterized here.
