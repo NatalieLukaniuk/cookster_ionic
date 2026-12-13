@@ -67,6 +67,10 @@ export default defineConfig({
       'src/app/pages/admin/pages/density-calc/density-calculator-widget/density-calculator-widget.component.spec.ts',
       'src/app/shared/components/collections-action-sheet/collections-action-sheet.component.spec.ts',
       'src/app/pages/calendar/components/save-calendar-as-pdf-preview/calendar-pdf-preview-short-recipy/calendar-pdf-preview-short-recipy.component.spec.ts',
+      'src/app/shared/components/add-product-form/add-product-form.component.spec.ts',
+      'src/app/shared/components/add-recipy-to-no-show/add-recipy-to-no-show.component.spec.ts',
+      'src/app/shared/components/ingredient/ingredient.component.spec.ts',
+      'src/app/shared/components/recipe-card/recipe-card.component.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',

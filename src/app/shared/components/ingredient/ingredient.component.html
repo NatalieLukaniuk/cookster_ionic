@@ -43,8 +43,8 @@
 
   @if(endOptions().length){
   <ion-item-options side="end">
-    @for(option of endOptions(); track option.name){
-    <ion-item-option [color]="option.color">{{option.name}}</ion-item-option>
+    @for(option of endOptions(); track option.action){
+    <ion-item-option [color]="option.color" (click)="onOptionClicked(option.action)">{{option.name}}</ion-item-option>
     }
 
   </ion-item-options>

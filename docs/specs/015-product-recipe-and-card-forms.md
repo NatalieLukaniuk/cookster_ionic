@@ -29,8 +29,8 @@ Protect reusable product entry, hiding recipes, ingredient display/editing, and 
 - `RecipeCardComponent`: card-state cycle/reset, route construction, modal open/cancel/confirm, product/unit text lookup, long lists, and no mutation of the recipe input.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/shared/components/add-product-form/add-product-form.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/add-recipy-to-no-show/add-recipy-to-no-show.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/ingredient/ingredient.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/recipe-card/recipe-card.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/shared/components/add-product-form/add-product-form.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/add-recipy-to-no-show/add-recipy-to-no-show.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/ingredient/ingredient.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/recipe-card/recipe-card.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

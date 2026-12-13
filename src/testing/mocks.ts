@@ -240,13 +240,19 @@ export function createRecipiesServiceMock(overrides: Record<string, unknown> = {
   const recipies = signal<Recipy[]>([]);
   const isRecipiesLoaded = signal(false);
   const missingIngredients = signal<string[]>([]);
+  const noShowIds = signal<string[]>([]);
   return withOverrides({
     recipies,
     isRecipiesLoaded,
     missingIngredientsState: missingIngredients,
+    noShowIds,
     setRecipies: (next: Recipy[]) => recipies.set(structuredClone(next)),
     resetRecipies: () => recipies.set([]),
     getRecipies: recipies.asReadonly(),
+    $recipies: recipies.asReadonly(),
+    $allRecipies: recipies.asReadonly(),
+    setNoShowIds: (next: string[]) => noShowIds.set([...next]),
+    $noShowIds: noShowIds.asReadonly(),
     recipiesInRandomOrder: computed(() => recipies()),
     recipiesWithFilterEnabled: computed(() => recipies()),
     recipiesWithFilterEnabledCount: computed(() => recipies().length),
@@ -601,9 +607,12 @@ export function createCommentsApiServiceMock(overrides: Partial<CommentsApiServi
 
 export function createModalControllerMock<T = unknown>(
   overlay: OverlayMock<T> = createOverlayMock<T>(),
-  options: { dismissal?: boolean } = {},
+  options: { dismissal?: boolean; role?: string; data?: T } = {},
 ): ModalControllerMock<T> {
   let dismissal = options.dismissal ?? true;
+  if (options.role !== undefined || options.data !== undefined) {
+    overlay.setDismissResult(options.role ?? 'confirm', options.data);
+  }
 
   return {
     create: vi.fn(async (_options?: unknown) => overlay),

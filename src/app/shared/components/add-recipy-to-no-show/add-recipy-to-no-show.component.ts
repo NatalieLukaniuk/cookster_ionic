@@ -21,17 +21,23 @@ export class AddRecipyToNoShowComponent {
   $noShowIds = this.recipiesService.$noShowIds;
   $isHidden = computed(() => this.$noShowIds().includes(this.recipy().id));
   $isUserLoggedIn = this.userDataService.isUserLoggedIn;
+  isPending = false;
 
-  
+  async toggleNoShow(): Promise<void> {
+    const recipyId = this.recipy().id;
+    if (!recipyId || this.isPending) return;
 
-  toggleNoShow() {
-    if (!this.$isHidden()) {
-      const updatedNoShowIds = this.$noShowIds().concat(this.recipy().id);
-      this.userDataService.updateNoShowRecipies(updatedNoShowIds)
-    } else if (this.$isHidden()) {
-      const updatedNoShowIds = this.$noShowIds().filter(id => this.recipy().id !== id);
-      this.userDataService.updateNoShowRecipies(updatedNoShowIds)
+    const updatedNoShowIds = this.$isHidden()
+      ? this.$noShowIds().filter(id => recipyId !== id)
+      : this.$noShowIds().concat(recipyId);
+
+    this.isPending = true;
+    try {
+      const persistence = this.userDataService.updateNoShowRecipies(updatedNoShowIds) as unknown;
+      await Promise.resolve(persistence);
+      this.btnClicked.emit();
+    } finally {
+      this.isPending = false;
     }
-    this.btnClicked.emit()
   }
 }

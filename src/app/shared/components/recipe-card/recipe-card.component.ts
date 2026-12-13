@@ -83,6 +83,7 @@ export class RecipeCardComponent {
   DishType = DishType;
 
   coefficient = 1;
+  isCalendarPending = false;
 
   MeasuringUnit = MeasuringUnit;
 
@@ -92,22 +93,29 @@ export class RecipeCardComponent {
     });
   }
 
-  async onAddRecipyToCalendar() {
+  async onAddRecipyToCalendar(): Promise<void> {
+    if (this.isCalendarPending) return;
 
-    const modal = await this.modalCtrl.create({
-      component: AddRecipyToCalendarModalComponent,
-      componentProps: {
-        selectedRecipy: signal(this.recipy()),
-        isEditMode: true,
-        portionSize: signal(this.recipy().portionSize)
+    this.isCalendarPending = true;
+    try {
+      const recipy = structuredClone(this.recipy());
+      const modal = await this.modalCtrl.create({
+        component: AddRecipyToCalendarModalComponent,
+        componentProps: {
+          selectedRecipy: signal(recipy),
+          isEditMode: true,
+          portionSize: signal(recipy.portionSize)
+        }
+      });
+      await modal.present();
+
+      const { data, role } = await modal.onWillDismiss();
+
+      if (role === 'confirm') {
+        this.userDataService.addRecipyToCalendar(data);
       }
-    });
-    modal.present();
-
-    const { data, role } = await modal.onWillDismiss();
-
-    if (role === 'confirm') {
-      this.userDataService.addRecipyToCalendar(data)
+    } finally {
+      this.isCalendarPending = false;
     }
   }
 

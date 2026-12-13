@@ -20,6 +20,8 @@ export class AddProductFormComponent implements OnInit {
 
   @Output() productAdded = new EventEmitter<void>();
 
+  isSubmitting = false;
+
   ngOnInit(): void {
     this.initForm();
   }
@@ -36,8 +38,10 @@ export class AddProductFormComponent implements OnInit {
     });
   }
 
-  submit() {
-    let productToAdd = {
+  async submit(): Promise<void> {
+    if (this.productForm.invalid || this.isSubmitting) return;
+
+    const productToAdd = {
       name: this.productForm.controls['name'].value,
       density: +this.productForm.controls['density'].value,
       calories: +this.productForm.controls['calories'].value,
@@ -47,8 +51,14 @@ export class AddProductFormComponent implements OnInit {
       grInOneItem: +this.productForm.controls['grInOneItem'].value
     };
 
-    this.productsService.addNewProduct(productToAdd);
-    this.clearForm();
+    this.isSubmitting = true;
+    try {
+      const persistence = this.productsService.addNewProduct(productToAdd) as unknown;
+      await Promise.resolve(persistence);
+      this.clearForm();
+    } finally {
+      this.isSubmitting = false;
+    }
   }
 
   clearForm() {
@@ -60,7 +70,7 @@ export class AddProductFormComponent implements OnInit {
     return MeasuringUnitOptions;
   }
 
-  getMeasuringUnitText(unit: any) {
+  getMeasuringUnitText(unit: MeasuringUnit) {
     return MeasuringUnitText[unit];
   }
 

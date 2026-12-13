@@ -99,7 +99,7 @@ export class IngredientComponent implements OnInit {
     return this.datamapping.getIngredientText(ingredient);
   }
 
-  unitChanged(event: any) {
+  unitChanged(event: { detail: { value: MeasuringUnit } }) {
     this.measuringUnit = event.detail.value;
   }
 
