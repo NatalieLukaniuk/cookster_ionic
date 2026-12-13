@@ -83,6 +83,10 @@ export default defineConfig({
       'src/app/filters/components/dish-type-selector/dish-type-selector.component.spec.ts',
       'src/app/filters/components/sorting-filter/sorting-filter.component.spec.ts',
       'src/app/filters/components/active-filters-widget/active-filters-widget.component.spec.ts',
+      'src/app/filters/components/filters/filters.component.spec.ts',
+      'src/app/comments/comments-block/comments-block.component.spec.ts',
+      'src/app/pages/calendar/components/add-recipy-to-calendar-modal/recipy-in-calendar-select-portions-and-amount/recipy-in-calendar-select-portions-and-amount.component.spec.ts',
+      'src/app/pages/calendar/components/calendar-day-selector/calendar-day-selector.component.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',

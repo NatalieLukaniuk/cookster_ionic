@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, Input, OnDestroy,  ViewChild } from '@angular/core';
 
-import { Subject } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { Comment } from 'src/app/models/comments.models';
 import { CommentsService } from '../comments.service';
 import { DialogsService } from 'src/app/services/dialogs.service';
@@ -45,31 +45,45 @@ export class CommentsBlockComponent implements OnDestroy {
 
   isModalOpen = false;
   destroyed$ = new Subject<void>()
+  isCommentPending = false;
 
   constructor(private commentsService: CommentsService, private dialog: DialogsService) {
 
   }
   ngOnDestroy(): void {
     this.destroyed$.next();
+    this.destroyed$.complete();
   }
 
 
   saveComment() {
-    if (this.$isUserLoggedIn() && this.recipyId) {
+    if (this.$isUserLoggedIn() && this.recipyId() && !this.isCommentPending) {
       const commentToSave: Comment = {
         author: this.$userEmail()!,
         addedOn: new Date(),
         text: this.text,
         recipyId: this.recipyId()
       }
-      if (this.replyTo) {
-        commentToSave.parentCommentId = this.replyTo;
+      const submittedText = this.text;
+      const submittedReply = this.replyTo;
+      if (submittedReply) {
+        commentToSave.parentCommentId = submittedReply;
       }
-      this.commentsService.addComment(commentToSave).subscribe(
-        //TODO
-      )
-      this.replyTo = null;
-      this.text = '';
+      this.isCommentPending = true;
+      this.commentsService.addComment(commentToSave).pipe(
+        takeUntil(this.destroyed$)
+      ).subscribe({
+        next: () => {
+          this.isCommentPending = false;
+          if (this.text === submittedText) this.text = '';
+          if (this.replyTo === submittedReply) this.replyTo = null;
+        },
+        error: () => {
+          this.isCommentPending = false;
+          this.text = submittedText;
+          this.replyTo = submittedReply;
+        }
+      });
     }
 
   }
@@ -116,6 +130,7 @@ export class CommentsBlockComponent implements OnDestroy {
 
   deleteComment(commentId: string | undefined) {
     if (commentId) {
+      const selectionAtRequest = this.selectedComment;
       this.dialog
         .openConfirmationDialog(
           `Видалити коментар?`,
@@ -123,18 +138,23 @@ export class CommentsBlockComponent implements OnDestroy {
         )
         .then((res) => {
           if (res.role === 'confirm') {
-            this.commentsService.deleteComment(commentId).subscribe(
-              //TODO
-            )
+            this.commentsService.deleteComment(commentId).pipe(
+              takeUntil(this.destroyed$)
+            ).subscribe({
+              next: () => this.selectedComment = null,
+              error: () => this.selectedComment = selectionAtRequest
+            });
           } else {
             this.selectedComment = null;
           }
-        });
+        })
+        .catch(() => this.selectedComment = selectionAtRequest);
     }
   }
 
   get commentsText() {
-    switch (this.totalComments) {
+    const totalComments = this.$totalComments();
+    switch (totalComments) {
       case 1: return 'коментар';
       case 2:
       case 3:

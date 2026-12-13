@@ -29,8 +29,8 @@ Protect the composed filter modal, comment thread interactions, portion selectio
 - Day selector: previous/next date exactly once and service failure/empty data behavior.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `src/app/filters/components/filters/filters.component.ts`.
-- [ ] Add and pass tests for `src/app/comments/comments-block/comments-block.component.ts`.
-- [ ] Add and pass tests for `recipy-in-calendar-select-portions-and-amount.component.ts`.
-- [ ] Add and pass tests for `src/app/pages/calendar/components/calendar-day-selector/calendar-day-selector.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `src/app/filters/components/filters/filters.component.ts`.
+- [x] Add and pass tests for `src/app/comments/comments-block/comments-block.component.ts`.
+- [x] Add and pass tests for `recipy-in-calendar-select-portions-and-amount.component.ts`.
+- [x] Add and pass tests for `src/app/pages/calendar/components/calendar-day-selector/calendar-day-selector.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

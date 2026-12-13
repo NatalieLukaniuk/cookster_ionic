@@ -116,6 +116,10 @@ export class FiltersService {
     this.updateFilters(clearedFilters)
   }
 
+  setFilters(filters: Filters) {
+    this.currentFilters.set(structuredClone(filters));
+  }
+
 
   private processToggleIngredient(
     ingredientsArray: string[],

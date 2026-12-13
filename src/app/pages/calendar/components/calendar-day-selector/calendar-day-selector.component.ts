@@ -13,12 +13,14 @@ export class CalendarDaySelectorComponent {
   $currentDay = this.calendarService.getCurrentDay;
   goPreviousDay() {
     const current = this.$currentDay();
-    const updated = current.subtract(1, 'day');
+    if (!current || !current.isValid()) return;
+    const updated = current.clone().subtract(1, 'day');
     this.calendarService.setCurrentDay(updated);
   }
   goNextDay() {
     const current = this.$currentDay();
-    const updated = current.add(1, 'day');
+    if (!current || !current.isValid()) return;
+    const updated = current.clone().add(1, 'day');
     this.calendarService.setCurrentDay(updated);
   }
 }

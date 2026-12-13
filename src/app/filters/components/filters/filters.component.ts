@@ -6,6 +6,8 @@ import { Component, computed, inject, Input, ViewChild } from '@angular/core';
 import { IonModal } from '@ionic/angular';
 import { RecipiesService } from 'src/app/services/recipies.service';
 import { UserDataService } from 'src/app/services/user-data.service';
+import { ProductAutocompleteComponent } from 'src/app/shared/components/product-autocomplete/product-autocomplete.component';
+import { Filters } from 'src/app/models/filters.models';
 
 @Component({
   selector: 'app-filters',
@@ -35,31 +37,40 @@ export class FiltersComponent {
 
 
   @ViewChild(IonModal) modal: IonModal | undefined;
+  private filtersAtOpen: Filters | null = null;
+
+  onModalWillPresent() {
+    this.filtersAtOpen = structuredClone(this.filtersService.getCurrentFilters());
+  }
 
   cancel() {
-    this.filtersService.resetFilters();
-    this.modal?.dismiss();
+    if (this.filtersAtOpen) {
+      this.filtersService.setFilters(this.filtersAtOpen);
+    }
+    this.filtersAtOpen = null;
+    this.modal?.dismiss(null, 'cancel');
   }
 
   confirm() {
-    this.modal?.dismiss();
+    this.filtersAtOpen = null;
+    this.modal?.dismiss(null, 'confirm');
   }
 
   getProductText(product: Product): string {
     return this.datamapping.getProductNameById(product.id);
   }
 
-  @ViewChild('withAutocomplete') withAutocomplete: any;
-  @ViewChild('withoutAutocomplete') withoutAutocomplete: any;
+  @ViewChild('withAutocomplete') withAutocomplete: ProductAutocompleteComponent | undefined;
+  @ViewChild('withoutAutocomplete') withoutAutocomplete: ProductAutocompleteComponent | undefined;
 
   addToDisplayWith(event: Product) {
     this.filtersService.toggleIngredsToshow(event.id);
-    this.withAutocomplete.clearSearch();
+    this.withAutocomplete?.clearSearch();
   }
 
   addToDisplayWithout(event: Product) {
     this.filtersService.toggleIngredsToNotshow(event.id);
-    this.withoutAutocomplete.clearSearch();
+    this.withoutAutocomplete?.clearSearch();
   }
 
 }

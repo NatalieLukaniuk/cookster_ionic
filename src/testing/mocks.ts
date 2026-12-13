@@ -49,6 +49,10 @@ export function emitIonicEvent<T>(type: string, detail: T): CustomEvent<T> {
   return new CustomEvent<T>(type, { detail, bubbles: true, composed: true });
 }
 
+export function emitIonInputEvent(value: string | null): CustomEvent<{ value: string | null }> {
+  return emitIonicEvent('ionInput', { value });
+}
+
 export interface OverlayEventMock<T = unknown> {
   role: string;
   data: T | undefined;
@@ -406,6 +410,7 @@ export interface FiltersServiceMock {
   toggleSortingDirection: ReturnType<typeof vi.fn<() => void>>;
   resetSortingToDefault: ReturnType<typeof vi.fn<() => void>>;
   resetFilters: ReturnType<typeof vi.fn<() => void>>;
+  setFilters: ReturnType<typeof vi.fn<(filters: Filters) => void>>;
 }
 
 export function createFiltersServiceMock(
@@ -452,6 +457,7 @@ export function createFiltersServiceMock(
     toggleSortingDirection: vi.fn<() => void>(),
     resetSortingToDefault: vi.fn<() => void>(),
     resetFilters: vi.fn(() => currentFilters.set(makeFilters())),
+    setFilters: vi.fn((nextFilters: Filters) => currentFilters.set(structuredClone(nextFilters))),
   }, overrides);
 }
 
@@ -827,6 +833,32 @@ export function createCommentFixture(overrides: Partial<Comment> = {}): Comment 
   return {
     id: 'comment-1', text: 'Test comment', author: 'Test author',
     addedOn: new Date('2026-01-01T12:00:00.000Z'), recipyId: 'recipe-1', ...overrides,
+  };
+}
+
+export function createCommentThreadFixture(recipeId = 'recipe-1'): Comment[] {
+  const parent = createCommentFixture({
+    id: 'parent-comment',
+    recipyId: recipeId,
+    author: 'owner@example.com',
+    text: 'A long comment body: '.padEnd(240, 'x'),
+  });
+  return [
+    parent,
+    createCommentFixture({
+      id: 'child-comment',
+      recipyId: recipeId,
+      author: 'reply@example.com',
+      parentCommentId: parent.id,
+      text: 'Nested reply',
+    }),
+  ];
+}
+
+export function createDateRolloverFixture(): { before: Date; after: Date } {
+  return {
+    before: new Date(2026, 2, 1, 23, 59, 59),
+    after: new Date(2026, 2, 2, 0, 0, 0),
   };
 }
 export function createShoppingListFixture(overrides: Partial<ShoppingList> = {}): ShoppingList {
