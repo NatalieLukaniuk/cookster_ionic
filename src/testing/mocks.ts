@@ -994,6 +994,29 @@ export function createUserFixture(overrides: Partial<User> = {}): User {
   };
 }
 
+export function createActivatedUserFixture(
+  role: Role = Role.User,
+  overrides: Partial<User> = {},
+): User {
+  return createUserFixture({ role, ...overrides });
+}
+
+export type FileFixtureKind = 'empty' | 'image' | 'non-image' | 'oversized';
+
+export function makeFile(
+  kind: FileFixtureKind = 'image',
+  overrides: { name?: string; type?: string; size?: number } = {},
+): File {
+  const defaults: Record<FileFixtureKind, { name: string; type: string; size: number }> = {
+    empty: { name: 'empty.png', type: 'image/png', size: 0 },
+    image: { name: 'recipe.png', type: 'image/png', size: 16 },
+    'non-image': { name: 'recipe.txt', type: 'text/plain', size: 16 },
+    oversized: { name: 'large-recipe.png', type: 'image/png', size: (10 * 1024 * 1024) + 1 },
+  };
+  const fixture = { ...defaults[kind], ...overrides };
+  return new File([new Uint8Array(fixture.size)], fixture.name, { type: fixture.type });
+}
+
 export function createUserMappingFixture(
   overrides: Partial<UserMappingItem> = {},
 ): UserMappingItem {

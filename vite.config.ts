@@ -71,6 +71,10 @@ export default defineConfig({
       'src/app/shared/components/add-recipy-to-no-show/add-recipy-to-no-show.component.spec.ts',
       'src/app/shared/components/ingredient/ingredient.component.spec.ts',
       'src/app/shared/components/recipe-card/recipe-card.component.spec.ts',
+      'src/app/shared/components/file-upload/file-upload.component.spec.ts',
+      'src/app/shared/components/header/header.component.spec.ts',
+      'src/app/tabs/tabs.page.spec.ts',
+      'src/app/shared/components/recipy-full-view/recipy-full-view.component.spec.ts',
       // Remaining spec 011 component suite is enabled as the component is completed.
     ],
     pool: 'forks',

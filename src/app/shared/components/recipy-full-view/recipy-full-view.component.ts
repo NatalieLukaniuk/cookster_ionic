@@ -8,7 +8,6 @@ import {
   EventEmitter,
   Output,
 } from '@angular/core';
-import { User } from 'src/app/models/auth.models';
 import { Recipy } from 'src/app/models/recipies.models';
 import { ItemOption } from '../ingredient/ingredient.component';
 import { LayoutService } from 'src/app/services/layout.service';
@@ -32,7 +31,7 @@ export class RecipyFullViewComponent implements OnChanges {
 
   isLandscape$ = this.layoutService.getIsLandscape();
 
-  isBig = this.layoutService.getIsBigScreen()
+  isBig = this.layoutService.getIsBigScreen();
 
   @ViewChild('header') header: ElementRef | undefined;
 
@@ -46,23 +45,33 @@ export class RecipyFullViewComponent implements OnChanges {
 
   selectedStepId = 0;
 
-  constructor(private layoutService: LayoutService) {     
-  }
-  ngOnChanges(changes: SimpleChanges): void {
+  constructor(private layoutService: LayoutService) { }
+
+  ngOnChanges(_changes: SimpleChanges): void {
     if (this.header) {
-      let root = document.documentElement;
+      const root = document.documentElement;
       root.style.setProperty(
         '--header-height',
-        this.header.nativeElement.offsetHeight + 30 + 'px'
+        `${this.header.nativeElement.offsetHeight + 30}px`,
       );
-    }    
+    }
   }
 
-  onTabChange(event: any) {
-    this.currentTab = event.detail.value;
+  onTabChange(event: { detail: { value?: unknown } }): void {
+    const value = event.detail.value;
+    if (typeof value === 'string' && this.tabs.some(tab => tab.value === value)) {
+      this.currentTab = value;
+    }
   }
 
-  onPortionsChanged(event: { portions: number; amountPerPortion: number }) {
-    this.portionsChanged.emit(event);
+  onPortionsChanged(event: { portions: number; amountPerPortion: number }): void {
+    const portions = Number.isFinite(event.portions)
+      ? Math.max(1, event.portions)
+      : this.portions;
+    const amountPerPortion = Number.isFinite(event.amountPerPortion)
+      ? Math.max(1, event.amountPerPortion)
+      : this.amountPerPortion;
+
+    this.portionsChanged.emit({ portions, amountPerPortion });
   }
 }

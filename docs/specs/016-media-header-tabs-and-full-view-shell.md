@@ -29,8 +29,8 @@ Protect shared app navigation, image upload output, tab visibility, and recipe f
 - `RecipyFullViewComponent`: input change, tab switching, portion propagation/clamping, layout classes, and no recipe mutation.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass Firebase-mocked tests for `src/app/shared/components/file-upload/file-upload.component.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/header/header.component.ts`.
-- [ ] Add and pass tests for `src/app/tabs/tabs.page.ts`.
-- [ ] Add and pass tests for `src/app/shared/components/recipy-full-view/recipy-full-view.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass Firebase-mocked tests for `src/app/shared/components/file-upload/file-upload.component.ts`.
+- [x] Add and pass tests for `src/app/shared/components/header/header.component.ts`.
+- [x] Add and pass tests for `src/app/tabs/tabs.page.ts`.
+- [x] Add and pass tests for `src/app/shared/components/recipy-full-view/recipy-full-view.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
