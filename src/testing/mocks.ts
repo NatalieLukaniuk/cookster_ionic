@@ -9,7 +9,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, Subject, of } from 'rxjs';
 import { vi } from 'vitest';
 import { afterEach } from 'vitest';
-import { Role, User } from 'src/app/models/auth.models';
+import { Role, User, UserMappingItem } from 'src/app/models/auth.models';
 import { CalendarRecipyInDatabase_Reworked, RecipyForCalendar_Reworked } from 'src/app/models/calendar.models';
 import { Comment } from 'src/app/models/comments.models';
 import { Filters, RecipySorting, RecipySortingDirection } from 'src/app/models/filters.models';
@@ -17,6 +17,7 @@ import {
   Complexity,
   Ingredient,
   MeasuringUnit,
+  NewRecipy,
   Product,
   ProductType,
   Recipy,
@@ -420,12 +421,26 @@ export function createActivatedRouteMock(overrides: Record<string, unknown> = {}
 }
 
 export function createHttpClientMock(overrides: Record<string, unknown> = {}) {
+  const responses: Record<'get' | 'post' | 'put' | 'patch' | 'delete', Observable<unknown>> = {
+    get: of(undefined),
+    post: of(undefined),
+    put: of(undefined),
+    patch: of(undefined),
+    delete: of(undefined),
+  };
+
   return withOverrides({
-    get: vi.fn(() => of(undefined)),
-    post: vi.fn(() => of(undefined)),
-    put: vi.fn(() => of(undefined)),
-    patch: vi.fn(() => of(undefined)),
-    delete: vi.fn(() => of(undefined)),
+    get: vi.fn(() => responses.get),
+    post: vi.fn(() => responses.post),
+    put: vi.fn(() => responses.put),
+    patch: vi.fn(() => responses.patch),
+    delete: vi.fn(() => responses.delete),
+    setResponse: (
+      method: keyof typeof responses,
+      response: Observable<unknown>,
+    ): void => {
+      responses[method] = response;
+    },
   }, overrides);
 }
 
@@ -536,6 +551,21 @@ export function createRecipeFixture(overrides: Partial<Recipy> = {}): Recipy {
   };
 }
 
+export function createNewRecipeFixture(overrides: Partial<NewRecipy> = {}): NewRecipy {
+  return {
+    name: 'New test recipe',
+    ingrediends: [createIngredientFixture()],
+    complexity: Complexity.simple,
+    steps: [{ description: 'Prepare', timeActive: 10, timePassive: 0 }],
+    type: [],
+    author: 'Test author',
+    createdOn: 0,
+    isSplitIntoGroups: false,
+    isBaseRecipy: true,
+    ...overrides,
+  };
+}
+
 export function createCalendarItemFixture(
   overrides: Partial<RecipyForCalendar_Reworked> = {},
 ): RecipyForCalendar_Reworked {
@@ -625,6 +655,18 @@ export function createUserFixture(overrides: Partial<User> = {}): User {
   };
 }
 
+export function createUserMappingFixture(
+  overrides: Partial<UserMappingItem> = {},
+): UserMappingItem {
+  return {
+    cooksterId: 'user-1',
+    firebaseId: 'firebase-user-1',
+    email: 'test@example.com',
+    ...overrides,
+  };
+}
+
+// Short aliases retained for existing test consumers.
 export const makeProduct = createProductFixture;
 export const makeIngredient = createIngredientFixture;
 export const makeRecipy = createRecipeFixture;

@@ -31,8 +31,8 @@ For each service, assert:
 - Recipe-only extras: `saveToIngredientsToAddArray` and `getIngredientsToAdd` preserve the existing backend path and payload.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass the spec for `src/app/services/auth-api.service.ts`.
-- [ ] Add and pass the spec for `src/app/services/products-api.service.ts`.
-- [ ] Add and pass the spec for `src/app/services/recipies-api.service.ts`.
-- [ ] Add and pass the spec for `src/app/comments/comments-api.service.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass the spec for `src/app/services/auth-api.service.ts`.
+- [x] Add and pass the spec for `src/app/services/products-api.service.ts`.
+- [x] Add and pass the spec for `src/app/services/recipies-api.service.ts`.
+- [x] Add and pass the spec for `src/app/comments/comments-api.service.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
