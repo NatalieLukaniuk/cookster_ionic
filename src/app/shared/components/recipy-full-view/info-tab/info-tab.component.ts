@@ -27,7 +27,9 @@ export class InfoTabComponent {
 
   $isUserAdmin = this.userDataService.isAdmin;
 
-  onisCheckedAndApprovedClicked(event: any) {
+  onisCheckedAndApprovedClicked(event: { detail: { checked: boolean } }) {
+    if (!this.$isUserAdmin()) return;
+
     let updatedRecipy: Recipy = {
       ...this.recipy(),
       isCheckedAndApproved: event.detail.checked,

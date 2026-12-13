@@ -20,6 +20,7 @@ import {
   RouterModule,
   RouterStateSnapshot,
 } from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import { HttpClient } from '@angular/common/http';
 import {
   ControlValueAccessor,
@@ -936,6 +937,23 @@ export function createRecipeFixture(overrides: Partial<Recipy> = {}): Recipy {
     ...overrides,
   };
 }
+export function createRecipeDetailFixture(overrides: Partial<Recipy> = {}): Recipy {
+  return createRecipeFixture({
+    name: 'Recipe detail fixture',
+    notApproved: true,
+    isCheckedAndApproved: false,
+    portionSize: 250,
+    isSplitIntoGroups: true,
+    ingrediends: [
+      createIngredientFixture({ product: 'product-group-b', amount: 200, group: 'Group B' }),
+      createIngredientFixture({ product: 'product-group-a', amount: 100, group: 'Group A' }),
+      createIngredientFixture({ product: 'product-ungrouped', amount: 50 }),
+      createIngredientFixture({ product: 'missing-product', amount: 0, group: 'Group B' }),
+      createIngredientFixture({ product: 'invalid-amount', amount: Number.NaN, group: 'Group A' }),
+    ],
+    ...overrides,
+  });
+}
 export function createHiddenRecipeFixture(overrides: Partial<Recipy> = {}): Recipy {
   return createRecipeFixture({ id: 'hidden-recipe-1', name: 'Hidden recipe', ...overrides });
 }
@@ -1182,6 +1200,11 @@ export function createRouterMock(overrides: Record<string, unknown> = {}) {
       navigateByUrl.mockClear();
     },
   }, overrides);
+}
+
+export type TitleMock = Pick<Title, 'setTitle'>;
+export function createTitleMock(): TitleMock {
+  return { setTitle: vi.fn<(title: string) => void>() };
 }
 
 export interface ActivatedRouteSnapshotState {

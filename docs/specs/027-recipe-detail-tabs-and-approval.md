@@ -26,7 +26,7 @@ Protect the full-recipe route, admin approval state, grouped ingredients, and po
 - Ingredients tab: grouping order, ungrouped items, portion scaling, zero/base portions, unknown product, unit conversion, and no input mutation.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass tests for `full-recipy-page.component.ts`.
-- [ ] Add and pass tests for `info-tab.component.ts`.
-- [ ] Add and pass tests for `ingredients-tab.component.ts`.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass tests for `full-recipy-page.component.ts`.
+- [x] Add and pass tests for `info-tab.component.ts`.
+- [x] Add and pass tests for `ingredients-tab.component.ts`.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.
