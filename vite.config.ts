@@ -14,10 +14,21 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['src/test-setup.ts'],
-    include: ['src/app/app.component.spec.ts'],
+    include: [
+      'src/app/app.component.spec.ts',
+      'src/app/services/comparison.spec.ts',
+      'src/app/shared/constants.spec.ts',
+      'src/app/services/utils.spec.ts',
+      'src/app/pages/calendar/calendar.utils.spec.ts',
+    ],
     pool: 'forks',
     clearMocks: true,
     restoreMocks: true,
     mockReset: true,
+    server: {
+      deps: {
+        inline: ['moment'],
+      },
+    },
   },
 });

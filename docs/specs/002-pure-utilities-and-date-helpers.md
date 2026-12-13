@@ -29,8 +29,8 @@ Protect deterministic utilities used across recipe comparison, preferences, nume
 - `calendar.utils.ts`: date-before/after/equality, start/end-of-day, parsing, same-day, and boundary behavior at midnight; capture existing `moment` semantics before Stage 2 replacement.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Add and pass the spec for `src/app/services/comparison.ts`.
-- [ ] Add and pass the spec for `src/app/shared/constants.ts`.
-- [ ] Add and pass the spec for `src/app/services/utils.ts`.
-- [ ] Add and pass the spec for `src/app/pages/calendar/calendar.utils.ts`, including midnight boundaries and frozen time.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors.
+- [x] Add and pass the spec for `src/app/services/comparison.ts`.
+- [x] Add and pass the spec for `src/app/shared/constants.ts`.
+- [x] Add and pass the spec for `src/app/services/utils.ts`.
+- [x] Add and pass the spec for `src/app/pages/calendar/calendar.utils.ts`, including midnight boundaries and frozen time.
+- [x] Run `npx vitest run` and `npm run build` with zero errors.

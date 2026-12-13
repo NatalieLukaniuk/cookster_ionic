@@ -1,5 +1,5 @@
 import { Recipy } from "../../models/recipies.models";
-import * as moment from 'moment';
+import moment from 'moment';
 import { CalendarComment, CalendarRecipyInDatabase_Reworked, RecipyForCalendar_Reworked } from "../../models/calendar.models";
 
 const MS_IN_HOUR = 3600000;

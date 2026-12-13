@@ -506,6 +506,19 @@ export function createCalendarItemFixture(
   };
 }
 
+export function createCalendarDatabaseItemFixture(
+  overrides: Partial<CalendarRecipyInDatabase_Reworked> = {},
+): CalendarRecipyInDatabase_Reworked {
+  return {
+    recipyId: 'recipe-1',
+    portions: 1,
+    amountPerPortion: 250,
+    endTime: new Date('2026-01-01T12:00:00.000Z'),
+    entryId: 'calendar-1',
+    ...overrides,
+  };
+}
+
 export function createCommentFixture(overrides: Partial<Comment> = {}): Comment {
   return {
     id: 'comment-1',
@@ -541,6 +554,7 @@ export const createIngredient = createIngredientFixture;
 export const createRecipe = createRecipeFixture;
 export const createRecipy = createRecipeFixture;
 export const createCalendarItem = createCalendarItemFixture;
+export const createCalendarDatabaseItem = createCalendarDatabaseItemFixture;
 export const createComment = createCommentFixture;
 export const createShoppingList = createShoppingListFixture;
 export const createUser = createUserFixture;
@@ -550,6 +564,7 @@ export const createProductMock = createProductFixture;
 export const createIngredientMock = createIngredientFixture;
 export const createRecipeMock = createRecipeFixture;
 export const createCalendarItemMock = createCalendarItemFixture;
+export const createCalendarDatabaseItemMock = createCalendarDatabaseItemFixture;
 export const createCommentMock = createCommentFixture;
 export const createShoppingListMock = createShoppingListFixture;
 export const createUserMock = createUserFixture;
