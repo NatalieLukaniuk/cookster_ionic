@@ -37,8 +37,8 @@ Firebase and Capacitor module mocks remain per spec (`vi.mock('firebase/auth')`,
 - Each shared factory is independently overridable and returns a fresh object without shared spy history.
 
 ## 5. Step-by-Step Implementation Tasks
-- [ ] Configure `vite.config.ts`, `tsconfig.spec.json`, and `src/test-setup.ts` for Vitest + Angular.
-- [ ] Create strict typed factories in `src/testing/mocks.ts` and export a barrel-compatible API for later specs.
-- [ ] Add deterministic viewport, overlay, router, HTTP, and fixture utilities required by the sequence below.
-- [ ] Replace the `AppComponent` smoke harness dependencies with shared mocks and prove it renders.
-- [ ] Run `npx vitest run` and `npm run build` with zero errors before starting `002-*`.
+- [x] Configure `vite.config.ts`, `tsconfig.spec.json`, and `src/test-setup.ts` for Vitest + Angular.
+- [x] Create strict typed factories in `src/testing/mocks.ts` and export a barrel-compatible API for later specs.
+- [x] Add deterministic viewport, overlay, router, HTTP, and fixture utilities required by the sequence below.
+- [x] Replace the `AppComponent` smoke harness dependencies with shared mocks and prove it renders.
+- [x] Run `npx vitest run` and `npm run build` with zero errors before starting `002-*`.

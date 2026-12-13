@@ -15,5 +15,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['src/test-setup.ts'],
     include: ['src/app/app.component.spec.ts'],
+    pool: 'forks',
+    clearMocks: true,
+    restoreMocks: true,
+    mockReset: true,
   },
 });
